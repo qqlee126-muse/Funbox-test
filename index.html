@@ -146,6 +146,8 @@
     </select>
   </div>
 
+  <p class="mode-note">高雄混型號測試：關鍵字設 UX-00，應只點 5 筆 UX-00；BX-54／CX-20 是假連結，被誤點只會變灰、不會開抽獎。</p>
+
   <div id="list"></div>
   <p class="empty hidden" id="empty">這個篩選下沒有門市。</p>
 </main>
@@ -155,17 +157,31 @@
   "use strict";
 
   // 縣市順序：高雄、屏東、台南排最前面，其後其他縣市示範店。
-  // 只有高雄 5 筆是真實測試連結；其他品項一律「待補網址」不可點。
+  // 高雄混型號測試：5 筆 UX-00 是真實測試連結，之間穿插 BX-54／CX-20 假連結（# 佔位，
+  // 點到只變灰、不開抽獎），測關鍵字只抽 UX-00、跳過其他型號。
+  // 其他縣市品項一律「待補網址」不可點。
   var DATA = [
     { county:"高雄市", stores:[
       { name:"Funbox－夢時代", time:"抽選時間：測試連結，隨時可開", items:[
+        { id:"kh-fake-bx-1", name:"BX-54 凱旋極神", url:"#kh-fake-bx-1", fake:true },
         { id:"kh-1", name:"UX-00 黃金神杖1", url:"https://lin.ee/rsaEl7e" },
+        { id:"kh-fake-cx-1", name:"CX-20 豪華改造組", url:"#kh-fake-cx-1", fake:true },
         { id:"kh-2", name:"UX-00 黃金神杖2模擬忙碌", url:"https://lin.ee/98EHpkH" }
+      ]},
+      { name:"Funbox－高雄漢神巨蛋", time:"抽選時間：測試連結，隨時可開", items:[
+        { id:"kh-fake-cx-2", name:"CX-20 豪華改造組", url:"#kh-fake-cx-2", fake:true },
+        { id:"kh-fake-bx-2", name:"BX-54 凱旋極神", url:"#kh-fake-bx-2", fake:true }
       ]},
       { name:"Funbox－高雄大遠百", time:"抽選時間：測試連結，隨時可開", items:[
         { id:"kh-3", name:"UX-00 黃金神杖3", url:"https://lin.ee/Z7d6emS" },
+        { id:"kh-fake-bx-3", name:"BX-54 凱旋極神", url:"#kh-fake-bx-3", fake:true },
         { id:"kh-4", name:"UX-00 黃金神杖4模擬忙碌", url:"https://lin.ee/5EPVXLq" },
+        { id:"kh-fake-cx-3", name:"CX-20 豪華改造組", url:"#kh-fake-cx-3", fake:true },
         { id:"kh-5", name:"UX-00 黃金神杖5", url:"https://lin.ee/7CSgYgd" }
+      ]},
+      { name:"Funbox－高雄義享天地", time:"抽選時間：測試連結，隨時可開", items:[
+        { id:"kh-fake-bx-4", name:"BX-54 凱旋極神", url:"#kh-fake-bx-4", fake:true },
+        { id:"kh-fake-cx-4", name:"CX-20 豪華改造組", url:"#kh-fake-cx-4", fake:true }
       ]}
     ]},
     { county:"屏東縣", stores:[
@@ -221,12 +237,13 @@
   var CLICKED_KEY = "tuoluo-clicked-v1";
   var AUTO_KEY = "tuoluo-auto-v1";
 
-  // 攤平真實連結（有 url 的品項），照頁面順序
+  // 攤平真實連結（有 url 且非假連結的品項），照頁面順序；
+  // 假連結不進進度計算、也不進本頁自動連抽佇列
   var realItems = [];
   DATA.forEach(function(c){
     c.stores.forEach(function(s){
       s.items.forEach(function(it){
-        if (it.url) realItems.push({ id:it.id, name:it.name, url:it.url, store:s.name, county:c.county });
+        if (it.url && !it.fake) realItems.push({ id:it.id, name:it.name, url:it.url, store:s.name, county:c.county });
       });
     });
   });
@@ -315,7 +332,7 @@
           if (it.url){
             var isClicked = !!clicked[it.id];
             itemsHtml += '<a class="item' + (isClicked ? " clicked" : "") + '" href="' + esc(it.url) +
-              '" data-item-id="' + esc(it.id) + '">' +
+              '" data-item-id="' + esc(it.id) + '"' + (it.fake ? ' data-fake="1"' : "") + '>' +
               '<span class="name">' + esc(it.name) + '</span>' +
               '<span class="state">' + (isClicked ? "已點過" : "開啟 ›") + '</span></a>';
           } else {
@@ -336,8 +353,10 @@
     emptyEl.classList.toggle("hidden", anyVisible);
 
     Array.prototype.forEach.call(listEl.querySelectorAll("a.item"), function(a){
-      a.addEventListener("click", function(){
+      a.addEventListener("click", function(e){
         // 點過就變灰底並記住；灰底只是標記，仍可再點（連結照常開啟）
+        // 假連結只變灰、不跳頁，方便看出自動抽獎有沒有誤點其他型號
+        if (a.getAttribute("data-fake")) e.preventDefault();
         markClicked(a.getAttribute("data-item-id"));
       });
     });
