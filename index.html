@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>陀螺抽選測試頁</title>
+<style>
+  :root{
+    --bg:#eef2f5; --card:#ffffff; --ink:#1c2733; --muted:#6b7885;
+    --navy:#17456e; --navy-ink:#ffffff; --pill:#e3e8ec; --pill-ink:#1a7fc1;
+    --green:#0db40d; --line:#e6ebef; --item-bg:#ffffff; --item-border:#eef1f4;
+    --gray-bg:#d9dee3; --gray-ink:#7a8794; --disabled-bg:#f2f4f6; --disabled-ink:#9aa7b2;
+    --shadow:0 2px 10px rgba(20,40,60,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12181e; --card:#1c242d; --ink:#e8eef4; --muted:#93a3b1;
+      --navy:#2a6db0; --pill:#2a343f; --pill-ink:#6fc0f2;
+      --line:#2c3742; --item-bg:#1c242d; --item-border:#2c3742;
+      --gray-bg:#39434e; --gray-ink:#8d9aa7; --disabled-bg:#232c35; --disabled-ink:#6d7c89;
+      --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:760px;margin:0 auto;padding:18px 14px 48px}
+  h1{margin:6px 0 16px;text-align:center;font-size:30px;font-weight:800;color:var(--navy);letter-spacing:.02em}
+  @media (prefers-color-scheme: dark){ h1{color:#7db9e8} }
+  .card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:16px}
+  .mode-label{text-align:center;font-weight:700;color:var(--navy);margin-bottom:12px}
+  @media (prefers-color-scheme: dark){ .mode-label{color:#7db9e8} }
+  .mode-row{display:flex;gap:10px}
+  .mode-btn{
+    flex:1;min-height:56px;border:0;border-radius:10px;cursor:pointer;
+    font-size:18px;font-weight:700;background:var(--pill);color:var(--ink);
+    font-family:inherit;padding:10px 6px;
+  }
+  .mode-btn.active{background:var(--navy);color:var(--navy-ink)}
+  .interval-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;font-size:16px}
+  .interval-row select{
+    min-height:48px;font-size:17px;font-family:inherit;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;
+  }
+  .mode-note{text-align:center;color:var(--muted);font-size:14px;line-height:1.7;margin:12px 4px 0}
+  .start-btn{
+    display:none;width:100%;min-height:60px;margin-top:16px;border:0;border-radius:12px;cursor:pointer;
+    background:var(--green);color:#fff;font-size:20px;font-weight:800;font-family:inherit;
+  }
+  .start-btn.show{display:block}
+  .start-btn.stop{background:#d64545}
+  .status{
+    display:none;margin-top:14px;padding:12px 14px;border-radius:10px;
+    background:var(--pill);font-size:16px;line-height:1.6;text-align:center;
+  }
+  .status.show{display:block}
+  .status b{color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .status b{color:#7db9e8} }
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 2px 4px}
+  .progress{font-size:15px;color:var(--muted)}
+  .progress b{color:var(--ink)}
+  .clear-btn{
+    margin-left:auto;min-height:48px;padding:8px 18px;border-radius:10px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    font-size:16px;font-weight:700;font-family:inherit;
+  }
+  .county-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+  .pill{
+    min-height:44px;padding:8px 16px;border:0;border-radius:999px;cursor:pointer;
+    background:var(--pill);color:var(--pill-ink);font-size:16px;font-weight:700;font-family:inherit;
+  }
+  .pill.active{background:var(--green);color:#fff}
+  .filter-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;font-size:16px;font-weight:700}
+  .filter-row select{
+    min-height:48px;min-width:210px;font-size:17px;font-family:inherit;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;
+  }
+  section.county{margin-top:26px}
+  section.county h2{
+    margin:0 0 12px;font-size:20px;color:var(--navy);
+    border-bottom:2px solid var(--navy);padding-bottom:6px;
+  }
+  @media (prefers-color-scheme: dark){ section.county h2{color:#7db9e8;border-bottom-color:#7db9e8} }
+  .store{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+  .store h3{margin:0;font-size:19px}
+  .store .time{margin:6px 0 12px;color:var(--muted);font-size:14px}
+  .item{
+    display:flex;align-items:center;gap:10px;width:100%;min-height:58px;
+    padding:12px 14px;margin-top:8px;border:1px solid var(--item-border);border-radius:10px;
+    background:var(--item-bg);color:var(--ink);text-decoration:none;font-size:18px;font-weight:600;
+  }
+  .item .name{flex:1;line-height:1.35}
+  .item .state{flex:none;font-size:14px;font-weight:700;color:var(--pill-ink)}
+  .item.clicked{background:var(--gray-bg);color:var(--gray-ink)}
+  .item.clicked .state{color:var(--gray-ink)}
+  .item.disabled{background:var(--disabled-bg);color:var(--disabled-ink);cursor:not-allowed}
+  .item.disabled .state{color:var(--disabled-ink)}
+  .hidden{display:none !important}
+  .empty{text-align:center;color:var(--muted);padding:36px 0;font-size:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>陀螺抽選（測試版）</h1>
+
+  <div class="card">
+    <div class="mode-label">抽選模式</div>
+    <div class="mode-row">
+      <button type="button" class="mode-btn active" id="modeManual">👆 手動抽選（預設）</button>
+      <button type="button" class="mode-btn" id="modeAuto">⚡ 自動連抽</button>
+    </div>
+    <div class="interval-row">
+      <label for="interval">自動下一抽間隔：</label>
+      <select id="interval">
+        <option value="1">1 秒</option>
+        <option value="2" selected>2 秒（預設）</option>
+        <option value="3">3 秒</option>
+        <option value="5">5 秒</option>
+        <option value="10">10 秒</option>
+      </select>
+    </div>
+    <p class="mode-note" id="modeNote">手動模式：點哪一筆就只開哪一筆，不會自動跳下一個。</p>
+    <button type="button" class="start-btn" id="startBtn">▶ 開始自動連抽</button>
+    <div class="status" id="status" role="status"></div>
+  </div>
+
+  <div class="toolbar">
+    <span class="progress" id="progress"></span>
+    <button type="button" class="clear-btn" id="clearBtn">清除灰底標記</button>
+  </div>
+
+  <nav class="county-pills" id="countyPills" aria-label="縣市篩選"></nav>
+
+  <div class="filter-row">
+    <label for="productFilter">商品篩選：</label>
+    <select id="productFilter">
+      <option value="">全部商品</option>
+      <option value="UX-00">UX-00 黃金神杖</option>
+      <option value="BX-54">BX-54 凱旋極神</option>
+      <option value="CX-20">CX-20 豪華改造組</option>
+    </select>
+  </div>
+
+  <div id="list"></div>
+  <p class="empty hidden" id="empty">這個篩選下沒有門市。</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  // 縣市順序：高雄、屏東、台南排最前面，其後其他縣市示範店。
+  // 只有高雄 5 筆是真實測試連結；其他品項一律「待補網址」不可點。
+  var DATA = [
+    { county:"高雄市", stores:[
+      { name:"Funbox－夢時代", time:"抽選時間：測試連結，隨時可開", items:[
+        { id:"kh-1", name:"UX-00 黃金神杖1", url:"https://lin.ee/rsaEl7e" },
+        { id:"kh-2", name:"UX-00 黃金神杖2模擬忙碌", url:"https://lin.ee/98EHpkH" }
+      ]},
+      { name:"Funbox－高雄大遠百", time:"抽選時間：測試連結，隨時可開", items:[
+        { id:"kh-3", name:"UX-00 黃金神杖3", url:"https://lin.ee/Z7d6emS" },
+        { id:"kh-4", name:"UX-00 黃金神杖4模擬忙碌", url:"https://lin.ee/5EPVXLq" },
+        { id:"kh-5", name:"UX-00 黃金神杖5", url:"https://lin.ee/7CSgYgd" }
+      ]}
+    ]},
+    { county:"屏東縣", stores:[
+      { name:"Funbox－屏東太平洋（示範店）", time:"抽選時間：待公告", items:[
+        { id:"pt-1", name:"BX-54 凱旋極神", url:null },
+        { id:"pt-2", name:"CX-20 豪華改造組", url:null }
+      ]},
+      { name:"Funbox－屏東環球（示範店）", time:"抽選時間：待公告", items:[
+        { id:"pt-3", name:"BX-54 凱旋極神", url:null },
+        { id:"pt-4", name:"CX-20 豪華改造組", url:null }
+      ]}
+    ]},
+    { county:"台南市", stores:[
+      { name:"Funbox－台南新天地（示範店）", time:"抽選時間：待公告", items:[
+        { id:"tn-1", name:"BX-54 凱旋極神", url:null },
+        { id:"tn-2", name:"CX-20 豪華改造組", url:null }
+      ]},
+      { name:"Funbox－南紡購物中心（示範店）", time:"抽選時間：待公告", items:[
+        { id:"tn-3", name:"BX-54 凱旋極神", url:null },
+        { id:"tn-4", name:"CX-20 豪華改造組", url:null }
+      ]}
+    ]},
+    { county:"台北市", stores:[
+      { name:"Funbox－台北忠孝遠東SOGO（示範店）", time:"抽選時間：待公告", items:[
+        { id:"tp-1", name:"BX-54 凱旋極神", url:null },
+        { id:"tp-2", name:"CX-20 豪華改造組", url:null }
+      ]},
+      { name:"Funbox－三越南西（示範店）", time:"抽選時間：待公告", items:[
+        { id:"tp-3", name:"BX-54 凱旋極神", url:null },
+        { id:"tp-4", name:"CX-20 豪華改造組", url:null }
+      ]}
+    ]},
+    { county:"新北市", stores:[
+      { name:"Funbox－板橋大遠百（示範店）", time:"抽選時間：待公告", items:[
+        { id:"nt-1", name:"BX-54 凱旋極神", url:null },
+        { id:"nt-2", name:"CX-20 豪華改造組", url:null }
+      ]}
+    ]},
+    { county:"桃園市", stores:[
+      { name:"Funbox－桃園站前（示範店）", time:"抽選時間：待公告", items:[
+        { id:"ty-1", name:"BX-54 凱旋極神", url:null },
+        { id:"ty-2", name:"CX-20 豪華改造組", url:null }
+      ]}
+    ]},
+    { county:"台中市", stores:[
+      { name:"Funbox－台中中友（示範店）", time:"抽選時間：待公告", items:[
+        { id:"tc-1", name:"BX-54 凱旋極神", url:null },
+        { id:"tc-2", name:"CX-20 豪華改造組", url:null }
+      ]}
+    ]}
+  ];
+
+  var CLICKED_KEY = "tuoluo-clicked-v1";
+  var AUTO_KEY = "tuoluo-auto-v1";
+
+  // 攤平真實連結（有 url 的品項），照頁面順序
+  var realItems = [];
+  DATA.forEach(function(c){
+    c.stores.forEach(function(s){
+      s.items.forEach(function(it){
+        if (it.url) realItems.push({ id:it.id, name:it.name, url:it.url, store:s.name, county:c.county });
+      });
+    });
+  });
+  var realById = {};
+  realItems.forEach(function(it){ realById[it.id] = it; });
+
+  function loadClicked(){
+    try {
+      var raw = localStorage.getItem(CLICKED_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      var set = {};
+      arr.forEach(function(id){ set[id] = true; });
+      return set;
+    } catch(e){ return {}; }
+  }
+  function saveClicked(){
+    try { localStorage.setItem(CLICKED_KEY, JSON.stringify(Object.keys(clicked))); } catch(e){}
+  }
+  function loadAuto(){
+    try {
+      var raw = localStorage.getItem(AUTO_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch(e){ return null; }
+  }
+  function saveAuto(state){
+    try {
+      if (state) localStorage.setItem(AUTO_KEY, JSON.stringify(state));
+      else localStorage.removeItem(AUTO_KEY);
+    } catch(e){}
+  }
+
+  var clicked = loadClicked();
+  var mode = "manual";           // "manual" | "auto"
+  var countyFilter = "";         // "" = 全部
+  var productFilter = "";
+  var countdownTimer = null;
+  var countdownTick = null;
+
+  var listEl = document.getElementById("list");
+  var emptyEl = document.getElementById("empty");
+  var pillsEl = document.getElementById("countyPills");
+  var progressEl = document.getElementById("progress");
+  var statusEl = document.getElementById("status");
+  var startBtn = document.getElementById("startBtn");
+  var modeNote = document.getElementById("modeNote");
+  var intervalSel = document.getElementById("interval");
+  var productSel = document.getElementById("productFilter");
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+
+  // ---- 縣市標籤 ----
+  function renderPills(){
+    var total = 0;
+    DATA.forEach(function(c){ total += c.stores.length; });
+    var html = '<button type="button" class="pill' + (countyFilter==="" ? " active" : "") +
+      '" data-county="">全部 (' + total + ')</button>';
+    DATA.forEach(function(c){
+      html += '<button type="button" class="pill' + (countyFilter===c.county ? " active" : "") +
+        '" data-county="' + esc(c.county) + '">' + esc(c.county) + ' (' + c.stores.length + ')</button>';
+    });
+    pillsEl.innerHTML = html;
+    Array.prototype.forEach.call(pillsEl.querySelectorAll(".pill"), function(btn){
+      btn.addEventListener("click", function(){
+        countyFilter = btn.getAttribute("data-county");
+        renderPills();
+        renderList();
+      });
+    });
+  }
+
+  // ---- 店家清單 ----
+  function renderList(){
+    var html = "";
+    var anyVisible = false;
+    DATA.forEach(function(c){
+      if (countyFilter && c.county !== countyFilter) return;
+      var storesHtml = "";
+      c.stores.forEach(function(s){
+        var itemsHtml = "";
+        s.items.forEach(function(it){
+          if (productFilter && it.name.indexOf(productFilter) !== 0) return;
+          if (it.url){
+            var isClicked = !!clicked[it.id];
+            itemsHtml += '<a class="item' + (isClicked ? " clicked" : "") + '" href="' + esc(it.url) +
+              '" data-item-id="' + esc(it.id) + '">' +
+              '<span class="name">' + esc(it.name) + '</span>' +
+              '<span class="state">' + (isClicked ? "已點過" : "開啟 ›") + '</span></a>';
+          } else {
+            itemsHtml += '<span class="item disabled" aria-disabled="true">' +
+              '<span class="name">' + esc(it.name) + '</span>' +
+              '<span class="state">待補網址</span></span>';
+          }
+        });
+        if (!itemsHtml) return;
+        storesHtml += '<div class="store"><h3>' + esc(s.name) + '</h3>' +
+          '<p class="time">' + esc(s.time) + '</p>' + itemsHtml + '</div>';
+      });
+      if (!storesHtml) return;
+      anyVisible = true;
+      html += '<section class="county"><h2>' + esc(c.county) + '</h2>' + storesHtml + '</section>';
+    });
+    listEl.innerHTML = html;
+    emptyEl.classList.toggle("hidden", anyVisible);
+
+    Array.prototype.forEach.call(listEl.querySelectorAll("a.item"), function(a){
+      a.addEventListener("click", function(){
+        // 點過就變灰底並記住；灰底只是標記，仍可再點（連結照常開啟）
+        markClicked(a.getAttribute("data-item-id"));
+      });
+    });
+    renderProgress();
+  }
+
+  function renderProgress(){
+    var done = realItems.filter(function(it){ return clicked[it.id]; }).length;
+    progressEl.innerHTML = "真實測試連結已點 <b>" + done + " / " + realItems.length + "</b> 筆";
+  }
+
+  function markClicked(id){
+    if (!id || clicked[id]) { renderProgress(); return; }
+    clicked[id] = true;
+    saveClicked();
+    var a = listEl.querySelector('a.item[data-item-id="' + id + '"]');
+    if (a){
+      a.classList.add("clicked");
+      var st = a.querySelector(".state");
+      if (st) st.textContent = "已點過";
+    }
+    renderProgress();
+  }
+
+  // ---- 模式切換 ----
+  var modeManualBtn = document.getElementById("modeManual");
+  var modeAutoBtn = document.getElementById("modeAuto");
+
+  function setMode(next){
+    mode = next;
+    modeManualBtn.classList.toggle("active", mode === "manual");
+    modeAutoBtn.classList.toggle("active", mode === "auto");
+    startBtn.classList.toggle("show", mode === "auto");
+    modeNote.textContent = mode === "manual"
+      ? "手動模式：點哪一筆就只開哪一筆，不會自動跳下一個。"
+      : "自動模式：按開始後依序開啟未點過的連結；回上一頁後，依間隔自動開下一筆。";
+    if (mode === "manual") stopAuto(false);
+    updateStartBtn();
+  }
+  modeManualBtn.addEventListener("click", function(){ setMode("manual"); });
+  modeAutoBtn.addEventListener("click", function(){ setMode("auto"); });
+
+  function updateStartBtn(){
+    var auto = loadAuto();
+    if (auto && auto.running){
+      startBtn.textContent = "⏹ 停止自動連抽";
+      startBtn.classList.add("stop");
+    } else {
+      startBtn.textContent = "▶ 開始自動連抽";
+      startBtn.classList.remove("stop");
+    }
+  }
+
+  function showStatus(html){
+    if (html){
+      statusEl.innerHTML = html;
+      statusEl.classList.add("show");
+    } else {
+      statusEl.innerHTML = "";
+      statusEl.classList.remove("show");
+    }
+  }
+
+  function clearCountdown(){
+    if (countdownTimer) { clearTimeout(countdownTimer); countdownTimer = null; }
+    if (countdownTick) { clearInterval(countdownTick); countdownTick = null; }
+  }
+
+  function stopAuto(announce){
+    clearCountdown();
+    saveAuto(null);
+    updateStartBtn();
+    if (announce) showStatus("已停止自動連抽。");
+    else showStatus("");
+  }
+
+  // 目前篩選下、還沒點過的真實連結（照頁面順序）
+  function pendingQueue(){
+    return realItems.filter(function(it){
+      if (clicked[it.id]) return false;
+      if (countyFilter && it.county !== countyFilter) return false;
+      if (productFilter && it.name.indexOf(productFilter) !== 0) return false;
+      return true;
+    }).map(function(it){ return it.id; });
+  }
+
+  function openItem(id){
+    var it = realById[id];
+    if (!it) return;
+    markClicked(id);
+    window.open(it.url, "_self");
+  }
+
+  startBtn.addEventListener("click", function(){
+    var auto = loadAuto();
+    if (auto && auto.running){
+      stopAuto(true);
+      return;
+    }
+    var queue = pendingQueue();
+    if (!queue.length){
+      showStatus("目前篩選下沒有未點過的連結了。先按「清除灰底標記」或換個篩選再開始。");
+      return;
+    }
+    saveAuto({ running:true, interval:parseInt(intervalSel.value,10) || 2, queue:queue });
+    updateStartBtn();
+    openItem(queue[0]);
+  });
+
+  // 回到這一頁時（上一頁回來或重新整理）：若自動連抽進行中，倒數後開下一筆
+  function resumeAuto(){
+    var auto = loadAuto();
+    if (!auto || !auto.running) { updateStartBtn(); return; }
+    // 回來了就切到自動模式畫面，讓使用者看得到狀態與停止鈕
+    if (mode !== "auto") setMode("auto");
+    intervalSel.value = String(auto.interval || 2);
+
+    var nextId = null;
+    (auto.queue || []).forEach(function(id){
+      if (!nextId && !clicked[id]) nextId = id;
+    });
+    if (!nextId){
+      saveAuto(null);
+      updateStartBtn();
+      showStatus("✅ 自動連抽完成，佇列裡的連結都開過了。");
+      return;
+    }
+    var it = realById[nextId];
+    var remain = auto.interval || 2;
+    clearCountdown();
+    function paint(){
+      showStatus("⚡ 自動連抽中：<b>" + remain + " 秒</b>後開啟下一筆<br>" +
+        esc(it.store) + "・" + esc(it.name) + "<br>不想繼續就按上面「停止自動連抽」。");
+    }
+    paint();
+    countdownTick = setInterval(function(){
+      remain -= 1;
+      if (remain > 0) paint();
+    }, 1000);
+    countdownTimer = setTimeout(function(){
+      clearCountdown();
+      openItem(nextId);
+    }, remain * 1000);
+    updateStartBtn();
+  }
+
+  document.getElementById("clearBtn").addEventListener("click", function(){
+    clicked = {};
+    saveClicked();
+    stopAuto(false);
+    renderList();
+    showStatus("灰底標記已清除，全部回到未點狀態。");
+  });
+
+  productSel.addEventListener("change", function(){
+    productFilter = productSel.value;
+    renderList();
+  });
+
+  renderPills();
+  renderList();
+  resumeAuto();
+  // 從上一頁回來時瀏覽器可能用快取還原頁面（bfcache），pageshow 也要接續
+  window.addEventListener("pageshow", function(e){
+    if (e.persisted){
+      clicked = loadClicked();
+      renderList();
+      resumeAuto();
+    }
+  });
+})();
+</script>
+</body>
+</html>
