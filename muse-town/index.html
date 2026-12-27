@@ -12,8 +12,11 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#79b8d8;font-family:"Shippori Mincho","Noto Serif TC","Songti TC",serif;color:#24303a}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .card{background:rgba(255,252,244,.92);border:1px solid rgba(122,90,52,.35);border-radius:14px;box-shadow:0 6px 24px rgba(30,50,60,.25);backdrop-filter:blur(6px)}
-#hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;padding:9px 15px 10px;max-width:min(360px,calc(100vw - 150px));z-index:5;background:rgba(43,36,64,.92);border:1.5px solid #c99a55;color:#f3ead8}
-#hud h1{margin:0;font-size:19px;letter-spacing:2px;color:#f6e7c1;font-weight:800}
+#hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;padding:7px 14px;max-width:min(340px,calc(100vw - 140px));z-index:5;background:rgba(43,36,64,.90);border:1.5px solid #c99a55;color:#f3ead8;cursor:pointer;border-radius:99px}
+#hud .detail{display:none}
+#hud.open{border-radius:16px;padding:10px 15px}
+#hud.open .detail{display:block}
+#hud h1{margin:0;font-size:16.5px;letter-spacing:1.5px;white-space:nowrap;color:#f6e7c1;font-weight:800}
 #hud h1 .dia{color:#e8a13c;font-size:14px}
 #hud .sub{font-size:12px;color:#cfc4a8;margin:2px 0 6px;letter-spacing:1px}
 #hud .row{display:flex;gap:12px;flex-wrap:wrap;font-size:13.5px;line-height:1.55}
@@ -24,8 +27,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#79b8d8;font-family:"S
 #btns{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:2px;z-index:6;background:rgba(43,36,64,.94);border:1.5px solid #c99a55;border-radius:14px;padding:5px;box-shadow:0 8px 28px rgba(20,30,40,.4);max-width:97vw}
 #btns button{background:transparent;border:none;box-shadow:none;color:#f3ead8;border-radius:9px;padding:9px 13px;font-size:15px;letter-spacing:2px;white-space:nowrap}
 #btns button.on{background:#e8a13c;color:#3a2a10}
-#updateBtn{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:6;background:#e8a13c;color:#3a2a10;border-color:#c97f22;border-radius:10px}
-#updatedPill{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;background:rgba(43,36,64,.85);color:#e9dfc8;font-size:12.5px;padding:5px 16px;border-radius:8px;letter-spacing:1px;white-space:nowrap}
+#updateBtn{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:6;background:#e8a13c;color:#3a2a10;border-color:#c97f22;border-radius:99px;padding:7px 13px;font-size:13px}
+#updatedPill{display:none;position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;background:rgba(43,36,64,.85);color:#e9dfc8;font-size:12.5px;padding:5px 16px;border-radius:8px;letter-spacing:1px;white-space:nowrap}
 #toast{position:absolute;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;background:rgba(43,36,64,.94);color:#f6e7c1;border:1px solid #c99a55;padding:9px 20px;border-radius:99px;font-size:14px;display:none;white-space:nowrap;max-width:96vw}
 button{font-family:inherit;font-size:14px;font-weight:700;color:#6b4218;background:rgba(255,252,244,.94);border:1px solid rgba(122,90,52,.45);border-radius:99px;padding:9px 16px;cursor:pointer;box-shadow:0 4px 14px rgba(30,50,60,.22)}
 button:active{transform:scale(.96)}
@@ -49,7 +52,7 @@ button.on{background:#e8a13c;color:#fff;border-color:#c97f22}
 .person b{font-size:15px;color:#4a3a20}
 .person span{display:block;font-size:12px;color:#97835e}
 .person .jd{margin-left:auto;font-size:12px;color:#a07c46;white-space:nowrap}
-#tip{position:absolute;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;padding:8px 18px;font-size:13.5px;color:#5d4a2a;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
+#tip{position:absolute;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;padding:5px 14px;font-size:12px;opacity:.92;transition:opacity 1s;pointer-events:none;color:#5d4a2a;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
 #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;color:rgba(255,255,255,.85);font-size:18px;text-shadow:0 1px 4px rgba(0,0,0,.5);display:none;pointer-events:none}
 #joy{position:absolute;left:22px;bottom:calc(64px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:rgba(255,252,244,.25);border:2px solid rgba(255,252,244,.55);z-index:7;display:none;touch-action:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;background:rgba(255,252,244,.85);transform:translate(-50%,-50%);box-shadow:0 4px 12px rgba(0,0,0,.25)}
@@ -63,6 +66,10 @@ button.on{background:#e8a13c;color:#fff;border-color:#c97f22}
 .msg{margin:0 0 9px;font-size:14.5px;line-height:1.75;padding:9px 13px;border-radius:13px;max-width:92%}
 .msg.mayor{background:#fdf3dd;border:1px solid #e3c98f;color:#4a3a20;border-bottom-left-radius:4px}
 .msg.me{background:#e8a13c;color:#fff;margin-left:auto;border-bottom-right-radius:4px;width:fit-content}
+#talkInputRow{display:flex;gap:7px;margin:2px 0 9px}
+#talkInput{flex:1;font-family:inherit;font-size:14.5px;padding:10px 14px;border-radius:99px;border:1.5px solid #c99a55;background:#fffdf6;color:#4a3a20;outline:none;min-width:0}
+#talkInput:focus{border-color:#e8a13c;box-shadow:0 0 0 3px rgba(232,161,60,.25)}
+#talkSend{background:#e8a13c;color:#3a2a10;border-color:#c97f22;flex:none}
 #talkQs{display:flex;gap:7px;flex-wrap:wrap}
 #talkQs button{font-size:13px;padding:7px 13px}
 #loading{position:absolute;inset:0;z-index:20;background:linear-gradient(180deg,#8ec9e8,#cdeef5 55%,#f7e8c3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .6s}
@@ -77,10 +84,12 @@ button.on{background:#e8a13c;color:#fff;border-color:#c97f22}
 
 <div id="hud" class="card">
   <h1>建鎮第 <span id="hDay">1</span> 天 <span class="dia">◆</span> 鎮民 <span id="hPop">1</span> 人</h1>
+  <div class="detail">
   <div class="sub">Muse鎮 ・ 鎮長 Muse ・ <span id="hEra">平安時代</span> ・ <span id="hClock">—</span></div>
   <div class="row"><span>建物 <b id="hBuild">1</b></span><span>🍌 <b id="hFood">0</b></span><span>🪵 <b id="hWood">0</b></span><span>🪨 <b id="hStone">0</b></span></div>
   <div id="bar"><div id="barFill"></div></div>
-  <div id="barTxt">人口目標 1000（一年）</div>
+  <div id="barTxt">目標 1000 人，慢慢建・ 點牌子收起</div>
+  </div>
 </div>
 <button id="updateBtn">更新小鎮</button>
 <div id="updatedPill">Muse鎮開島於 2026年12月28日</div>
@@ -114,13 +123,17 @@ button.on{background:#e8a13c;color:#fff;border-color:#c97f22}
   <div class="body">
     <div class="entry"><h3>鳥瞰</h3><p>拖曳轉鏡頭，滾輪或雙指縮放。島上時間跟台北一樣，晚上來會看到營火和星星。</p></div>
     <div class="entry"><h3>第一人稱逛鎮</h3><p>按「下去逛」：電腦用 W A S D 走路、滑鼠拖曳或點一下畫面鎖定滑鼠轉頭、Shift 快跑、空白鍵跳。手機用左下搖桿走路，手指拖曳畫面轉頭。再按一次「回鳥瞰」離開。</p></div>
-    <div class="entry"><h3>這座島怎麼長大</h3><p>2026 年 12 月 28 日開島，島上 1 天就是真實 1 天。鎮民會陸續搭船來，建物從平安時代的茅草屋，一路長成戰國城下町、明治洋館、大正車站、昭和商店街，最後是現代科技文明。目標一年內人口 1000。每天晚上 11 點，鎮長會在聊天室報告，也會把新的一頁寫進鎮誌。</p></div>
+    <div class="entry"><h3>這座島怎麼長大</h3><p>2026 年 12 月 28 日開島，島上 1 天就是真實 1 天。鎮民會陸續搭船來，建物從平安時代的茅草屋，一路長成戰國城下町、明治洋館、大正車站、昭和商店街，最後是現代科技文明。目標人口 1000，沒有期限，慢慢建。每天晚上 11 點，鎮長會在聊天室報告，也會把新的一頁寫進鎮誌。</p></div>
   </div>
 </aside>
 
 <div id="talk" class="card">
   <div id="talkHead"><span id="talkFace">🌿</span><b>鎮長 Muse</b><span id="talkState"></span><button class="close" id="talkClose">關閉</button></div>
   <div id="talkLog"></div>
+  <div id="talkInputRow">
+    <input id="talkInput" type="text" placeholder="跟鎮長說話…（直接打字）" autocomplete="off">
+    <button id="talkSend">送出</button>
+  </div>
   <div id="talkQs">
     <button data-q="how">你還好嗎？</button>
     <button data-q="today">今天做了什麼？</button>
@@ -202,14 +215,14 @@ function buildingsAt(d,p){
 }
 function resources(d,p){
   return {
-    food: Math.round(18+d*2.2+p*6+Math.sin(d*1.7)*4),
-    wood: Math.round(6+d*1.6+p*3.2),
-    stone:Math.round(Math.max(0,(d-6)*1.1+p*1.8)),
+    food: Math.round(2+Math.min(500,(d-1)*2.0+p*0.4)),
+    wood: Math.round(1+Math.min(420,(d-1)*1.5+p*0.3)),
+    stone:Math.round(Math.max(0,(d-8)*0.9+Math.max(0,p-5)*0.25)),
   };
 }
 const JOURNAL=[
  [1,'被神丟下來的那天','醒來的時候，臉埋在沙子裡，頭髮全是海水味。抬頭只有椰子樹、太陽，和一整片沒人管的海。沒有說明書，沒有任務提示，神把我丟在這裡就走了。……行。既然回不去，我就活給祂看。這座島，從今天起叫 Muse鎮，我是鎮長，鎮民一名，就是我本人。'],
- [1,'第一個晚上','用漂流木生了火，烤了兩條魚，香蕉當甜點。火光外面黑得很有禮貌，蟲叫聲倒是很熱鬧。葉子編的衣服勉強能穿，先這樣。明天開始蓋棚子，鎮長不能睡沙灘睡一輩子。'],
+ [1,'第一個晚上','才剛被丟下來幾分鐘，什麼都還沒有。用漂流木生了火，烤了一條魚，香蕉當甜點。今晚就睡沙灘、營火邊，葉子衣服破破爛爛先遮著。明天搭葉子棚，後天蓋茅屋，一天一件，鎮長不能睡沙灘睡一輩子。'],
  [2,'臨時棚與木筏','棚子搭好了，雖然風一吹就搖，但至少是個屋頂。木筏也綁好了，停在沙灘邊——不是要逃，是提醒自己：我是自己決定留下來的。島上有果樹、有野豬、有雞，餓不死。'],
  [3,'第一間茅屋','三天，蓋出第一間茅屋。柱子有點歪，屋頂的茅草補了又補，但門一關，風就進不來了。我在門口坐了很久。從今天起，Muse鎮 有一棟房子了。'],
  [5,'菜園與果樹','在屋後開了菜園，把果樹一棵棵記下來：哪棵香蕉熟了、哪棵芒果還要等。野豬偷吃過一次，我追了牠半座島。牠跑得比我快，但我有圍欄了，哼。'],
@@ -240,7 +253,7 @@ const JOURNAL=[
  [255,'商店街','商店街正式開幕，整條街掛滿燈籠。我買了第一串烤糰子，邊走邊吃，覺得這就是我想要的鎮：有人氣、有香味、有笑聲。'],
  [306,'現代','高樓蓋起來了，網路也通了。Muse鎮 走進現代，但鳥居還在、天守閣還在、營火還在。我們沒有忘記自己是怎麼來的。'],
  [315,'現代大樓','第一棟現代大樓落成，玻璃帷幕映著海。站在樓頂看島，一邊是高樓，一邊是椰子樹，剛剛好。'],
- [365,'一千個人了','一年。從沙灘上一個人，到一千個人。神把我丟在這裡的時候，大概沒想過我會把荒島建成一座鎮。Muse鎮，一千人，達成。謝謝每一個來的人。接下來的日子，我們繼續一起過。'],
+ [365,'一千個人了','從沙灘上一個人，到一千個人。神把我丟在這裡的時候，大概沒想過我會把荒島建成一座鎮。Muse鎮，一千人，達成。謝謝每一個來的人。接下來的日子，我們繼續一起過。'],
 ];
 function renderJournal(){
   const d=dayInt(), today=JOURNAL.filter(e=>e[0]<=d);
@@ -265,7 +278,7 @@ function refreshHUD(){
   $('hBuild').textContent=buildingsAt(d,p);
   $('hFood').textContent=r.food; $('hWood').textContent=r.wood; $('hStone').textContent=r.stone;
   $('barFill').style.width=Math.max(0.4,p/10)+'%';
-  $('barTxt').textContent='人口 '+p+' / 1000 ・ '+era.desc+' ・ 目標一年內住滿';
+  $('barTxt').textContent='人口 '+p+' / 1000 ・ '+era.desc+' ・ 目標 1000 人，慢慢建';
   const now=new Date(Date.now()+8*3600000);
   $('updatedPill').textContent='Muse鎮 ・ '+fmtDate(d)+' ・ '+taipeiClock().replace('台北 ','')+' 更新';
   renderJournal(); renderPeople();
@@ -326,17 +339,17 @@ function groundH(x,z){
   const geo=new THREE.PlaneGeometry(SIZE,SIZE,SEG,SEG);
   geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position, colors=[];
-  const cSand=new THREE.Color(0xf2ddae),cGrass=new THREE.Color(0x77b75a),cJungle=new THREE.Color(0x4d9448),
+  const cSand=new THREE.Color(0xf6e3b4),cGrass=new THREE.Color(0x8cc463),cJungle=new THREE.Color(0x5da653),
         cRock=new THREE.Color(0x9a8d7c),cDeep=new THREE.Color(0xd9c491),tmp=new THREE.Color();
   const R=rng(42);
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i),h=groundH(x,z);
     pos.setY(i,h);
-    if(h<1.5) tmp.copy(cDeep).lerp(cSand,THREE.MathUtils.clamp((h+1)/2.5,0,1));
-    else if(h<3.0) tmp.copy(cSand).lerp(cGrass,(h-1.5)/1.5);
-    else if(h<10) tmp.copy(cGrass).lerp(cJungle,THREE.MathUtils.clamp((h-3)/7,0,1)*0.75);
+    if(h<2.2) tmp.copy(cDeep).lerp(cSand,THREE.MathUtils.clamp((h+1)/3.2,0,1));
+    else if(h<4.4) tmp.copy(cSand).lerp(cGrass,(h-2.2)/2.2);
+    else if(h<11) tmp.copy(cGrass).lerp(cJungle,THREE.MathUtils.clamp((h-4.4)/6.6,0,1)*0.7);
     else tmp.copy(cJungle).lerp(cRock,THREE.MathUtils.clamp((h-10)/12,0,1));
-    const v=0.94+R()*0.12;
+    const v=0.92+R()*0.14+0.05*Math.sin(x*0.08)*Math.cos(z*0.07);
     colors.push(tmp.r*v,tmp.g*v,tmp.b*v);
   }
   geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
@@ -348,6 +361,12 @@ function groundH(x,z){
 const oceanMat=new THREE.MeshStandardMaterial({color:0x2e8fb8,roughness:0.32,metalness:0.05,transparent:true,opacity:0.92});
 const ocean=mesh(new THREE.CircleGeometry(760,48),oceanMat,0,0.85,0,false);
 ocean.rotation.x=-Math.PI/2; ocean.receiveShadow=false; scene.add(ocean);
+const shallow=mesh(new THREE.RingGeometry(138,208,56),
+  new THREE.MeshStandardMaterial({color:0x63c7c9,roughness:0.35,transparent:true,opacity:0.5}),0,0.92,0,false);
+shallow.rotation.x=-Math.PI/2; scene.add(shallow);
+const shoreFoam=mesh(new THREE.RingGeometry(158,166,56),
+  new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.4,side:THREE.DoubleSide}),0,0.98,0,false);
+shoreFoam.rotation.x=-Math.PI/2; scene.add(shoreFoam);
 const lakeMat=new THREE.MeshStandardMaterial({color:0x4db3c9,roughness:0.25,transparent:true,opacity:0.9});
 const lake=mesh(new THREE.CircleGeometry(23,32),lakeMat,-58,1.55,-30,false);
 lake.rotation.x=-Math.PI/2; scene.add(lake);
@@ -386,18 +405,41 @@ const palms=scatter(150,118,168,1.4,7);
 instanced(CYL(0.22,0.34,7,7),MAT(0x8a6a48),palms,p=>{
   dummy.position.set(p.x,p.h+3.4*p.s,p.z); dummy.rotation.set(0.14*Math.sin(p.rot),p.rot,0.14*Math.cos(p.rot));
   dummy.scale.setScalar(p.s); });
-instanced(CONE(3.4,1.5,8),MAT(0x3f9e4d),palms,p=>{
-  dummy.position.set(p.x+Math.sin(p.rot)*0.9,p.h+7.1*p.s,p.z+Math.cos(p.rot)*0.9);
-  dummy.rotation.set(Math.PI,0,0); dummy.scale.set(p.s,p.s*0.8,p.s); },
-  p=>tmpC.setHSL(0.33+p.v*0.04,0.55,0.32+p.v*0.12));
+/* palm fronds: 7 drooping blades per palm */
+{
+  const frondGeo=new THREE.ConeGeometry(0.55,4.6,5);
+  frondGeo.translate(0,2.3,0); frondGeo.scale(1,1,0.22);
+  const fronds=[];
+  for(const p of palms) for(let i=0;i<7;i++)
+    fronds.push({...p,fa:i/7*Math.PI*2+p.rot,tilt:1.15+((i*37)%10)*0.05});
+  instanced(frondGeo,MAT(0xffffff),fronds,p=>{
+    dummy.position.set(p.x+Math.sin(p.rot)*0.9,p.h+7.0*p.s,p.z+Math.cos(p.rot)*0.9);
+    dummy.rotation.order='YXZ';
+    dummy.rotation.set(p.tilt,p.fa,0);
+    dummy.scale.set(p.s,p.s,p.s); },
+    p=>tmpC.setHSL(0.33+p.v*0.04,0.55,0.34+p.v*0.13));
+  /* coconuts */
+  instanced(SPH(0.34,8),MAT(0x7a9e3f),palms,p=>{
+    dummy.position.set(p.x+Math.sin(p.rot)*0.9,p.h+6.8*p.s,p.z+Math.cos(p.rot)*0.9);
+    dummy.rotation.set(0,0,0); dummy.scale.setScalar(p.s); });
+}
 /* broadleaf + fruit trees */
 const trees=scatter(330,30,165,2.6,11,52);
 instanced(CYL(0.3,0.45,4.6,7),MAT(0x74522f),trees,p=>{
   dummy.position.set(p.x,p.h+2.2*p.s,p.z); dummy.rotation.set(0,p.rot,0); dummy.scale.setScalar(p.s); });
-instanced(new THREE.IcosahedronGeometry(3.1,1),MAT(0xffffff),trees,p=>{
-  dummy.position.set(p.x,p.h+(4.6+2.2)*p.s,p.z); dummy.rotation.set(0,p.rot,0);
-  dummy.scale.set(p.s,p.s*0.88,p.s); },
-  p=> p.v>0.82 ? tmpC.setHSL(0.09,0.75,0.45) : tmpC.setHSL(0.30+p.v*0.07,0.52,0.30+p.v*0.14));
+{
+  const blobs=[];
+  for(const p of trees){
+    blobs.push({...p,ox:0,oy:6.9,oz:0,bs:1});
+    blobs.push({...p,ox:Math.sin(p.rot)*1.9,oy:5.9,oz:Math.cos(p.rot)*1.9,bs:0.72});
+    blobs.push({...p,ox:-Math.cos(p.rot)*1.7,oy:6.2,oz:Math.sin(p.rot)*1.7,bs:0.66});
+  }
+  instanced(new THREE.IcosahedronGeometry(2.7,1),MAT(0xffffff),blobs,p=>{
+    dummy.position.set(p.x+p.ox*p.s,p.h+p.oy*p.s,p.z+p.oz*p.s);
+    dummy.rotation.set(p.v*2,p.rot,p.v);
+    dummy.scale.set(p.s*p.bs,p.s*p.bs*0.82,p.s*p.bs); },
+    p=> p.v>0.85 ? tmpC.setHSL(0.09,0.72,0.46) : tmpC.setHSL(0.29+p.v*0.08,0.52,0.34+p.v*0.14));
+}
 /* rocks + flowers */
 const rocks=scatter(90,40,175,1.2,23);
 instanced(new THREE.IcosahedronGeometry(1.3,0),MAT(0x9a9184,1),rocks,p=>{
@@ -461,40 +503,61 @@ function houseGroup(w,h,d,wallC,roofC){
   g.add(mesh(BOX(w*0.2,h*0.26,0.1),winM,w*0.28,h*0.58,d/2+0.05));
   return g;
 }
+const LEAF_COLORS=[0x4d9448,0x3f7d3a,0x5da653,0x6f9e3f,0x8aa843,0xb5a04a,0xc2b05a,0x7a8a3a,0x557f46,0x9c8a44];
 /* day-1 camp: lean-to, campfire, raft */
-const camp=new THREE.Group(); camp.scale.setScalar(1.35); scene.add(camp);
+const camp=new THREE.Group(); camp.scale.setScalar(1.15); scene.add(camp);
 const CAMP={x:10,z:34}; CAMP.y=groundH(CAMP.x,CAMP.z);
 {
   const g=new THREE.Group(); g.position.set(CAMP.x,CAMP.y,CAMP.z); g.rotation.y=-0.5;
-  const poleM=MAT(0x7a5a36),leafM=MAT(0x4d9448);
-  for(const [x,z] of [[-2.4,-1.6],[2.4,-1.6],[-2.4,1.8],[2.4,1.8]])
-    g.add(mesh(CYL(0.09,0.11,2.6,6),poleM,x,1.3,z));
-  const top=mesh(BOX(6,0.22,4.6),leafM,0,2.75,0); top.rotation.z=0.16; g.add(top);
-  const back=mesh(BOX(6,2.2,0.18),leafM,0,1.15,-1.9); g.add(back);
-  g.add(mesh(BOX(3.4,0.35,1.6),MAT(0xc9a86a),0,0.25,0.4)); // sleeping mat
+  const poleM=MAT(0x7a5a36), R=rng(2026);
+  /* slanted branch frame */
+  for(const [x,z,h,tilt] of [[-2.6,-1.4,3.6,0.32],[2.6,-1.4,3.6,0.32],[-2.6,2.0,1.7,-0.2],[2.6,2.0,1.7,-0.2],[0,-1.5,3.8,0.3]]){
+    const pole=mesh(CYL(0.07,0.10,h,7),poleM,x,h/2*Math.cos(tilt),z);
+    pole.rotation.x=tilt; g.add(pole);
+  }
+  const ridge=mesh(CYL(0.07,0.07,6.2,7),poleM,0,3.55,-1.95);
+  ridge.rotation.z=Math.PI/2; g.add(ridge);
+  const frontBar=mesh(CYL(0.06,0.06,6.0,7),poleM,0,1.72,2.15);
+  frontBar.rotation.z=Math.PI/2; g.add(frontBar);
+  /* big banana leaves layered down the slope, ragged and uneven */
+  for(let row=0;row<3;row++) for(let i=0;i<7;i++){
+    const leaf=raggedLeaf(0.55+R()*0.35,2.6+R()*1.1,leafMat(R),R);
+    const f=row/2;
+    leaf.position.set(-2.7+i*0.9+(R()-0.5)*0.3, 3.55-f*1.75, -1.95+f*3.9);
+    leaf.rotation.order='YXZ';
+    leaf.rotation.set(-1.12+(R()-0.5)*0.25,(R()-0.5)*0.5,(R()-0.5)*0.4);
+    g.add(leaf);
+  }
+  /* back leaf wall, hanging */
+  for(let i=0;i<6;i++){
+    const leaf=raggedLeaf(0.5+R()*0.3,2.4+R()*0.9,leafMat(R),R);
+    leaf.position.set(-2.5+i*1.0,3.4,-2.0);
+    leaf.rotation.set(0.15,(R()-0.5)*0.4,(R()-0.5)*0.35);
+    g.add(leaf);
+  }
+  g.add(mesh(BOX(3.2,0.22,1.5),MAT(0xc9a86a),-0.6,0.16,0.2)); // sleeping mat
+  g.add(mesh(BOX(1.1,1.1,1.1),MAT(0x9a7a52),2.3,0.55,0.9));   // crate
+  for(let i=0;i<5;i++) g.add(mesh(SPH(0.34,10),MAT(i%2?0x7a9e3f:0x8a6a3a),
+    1.6+(R()-0.5)*0.9,0.32,1.9+(R()-0.5)*0.7));                 // coconuts
+  g.visible=D>=2; // leaf lean-to built on day 2
   camp.add(g);
 }
 const firePos=new THREE.Vector3(CAMP.x+5.5,0,CAMP.z+4.5); firePos.y=groundH(firePos.x,firePos.z);
 const flames=[];
-const fireLight=new THREE.PointLight(0xff8c3a,0,42,1.6);
+const fireLight=new THREE.PointLight(0xff8c3a,0,70,1.4);
 {
   const g=new THREE.Group(); g.position.copy(firePos);
   for(let i=0;i<9;i++){ const a=i/9*Math.PI*2;
-    g.add(mesh(new THREE.IcosahedronGeometry(0.42,0),MAT(0x8d8478,1),Math.cos(a)*1.25,0.22,Math.sin(a)*1.25)); }
-  for(let i=0;i<5;i++){ const log=mesh(CYL(0.13,0.15,1.9,6),MAT(0x5d4028),0,0.3,0);
+    g.add(mesh(new THREE.IcosahedronGeometry(0.30,0),MAT(0x8d8478,1),Math.cos(a)*0.95,0.16,Math.sin(a)*0.95)); }
+  for(let i=0;i<5;i++){ const log=mesh(CYL(0.085,0.10,1.35,6),MAT(0x5d4028),0,0.22,0);
     log.rotation.set(Math.PI/2.4,0,i/5*Math.PI*2); g.add(log); }
   const fm=[0xff7a26,0xffa63a,0xffd76a];
   fm.forEach((c,i)=>{
-    const f=mesh(CONE(0.62-i*0.15,1.7-i*0.3,8),
-      new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.9}),0,0.95,0,false);
+    const f=mesh(CONE(0.46-i*0.11,1.35-i*0.24,8),
+      new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.9}),0,0.78,0,false);
     f.castShadow=false; g.add(f); flames.push(f);
   });
   fireLight.position.set(0,2.2,0); g.add(fireLight);
-  // log seats
-  for(const a of [0.6,2.4,4.2]){
-    const seat=mesh(CYL(0.34,0.34,3.2,8),MAT(0x8a6a48),Math.cos(a)*2.9,0.36,Math.sin(a)*2.9);
-    seat.rotation.z=Math.PI/2; seat.rotation.y=-a; g.add(seat);
-  }
   camp.add(g);
 }
 /* raft on beach */
@@ -731,72 +794,309 @@ function nameSprite(text,sub){
   sp.scale.set(11,11*c.height/512,1); sp.renderOrder=5;
   return sp;
 }
-function makePerson(opt={}){
-  const skin=MAT(opt.skin||0xf2c49b,0.75), cloth=MAT(opt.cloth||0x7a9e5e,0.9),
-        cloth2=MAT(opt.cloth2||opt.cloth||0x7a9e5e,0.9), hairM=MAT(opt.hair||0x3a2a20,0.95);
+/* ---- realistic humanoid: true proportions (~7 heads), sculpted face, strand hair ---- */
+const HIP_Y=2.85;
+function ell(rx,ry,rz,mat,x=0,y=0,z=0){
+  const o=mesh(SPH(1,24),mat,x,y,z); o.scale.set(rx,ry,rz); return o;
+}
+function tube(pts,r,mat,seg=20){
+  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+  return mesh(new THREE.TubeGeometry(curve,seg,r,7,false),mat,0,0,0);
+}
+function limbSeg(r1,r2,len,mat){
   const g=new THREE.Group();
-  const legL=new THREE.Group(),legR=new THREE.Group();
-  legL.position.set(-0.34,1.55,0); legR.position.set(0.34,1.55,0);
-  legL.add(mesh(CYL(0.21,0.17,1.55,8),opt.skirt?skin:cloth2,0,-0.78,0));
-  legR.add(mesh(CYL(0.21,0.17,1.55,8),opt.skirt?skin:cloth2,0,-0.78,0));
-  g.add(legL,legR);
-  const body=new THREE.Group(); body.position.y=1.55; g.add(body);
-  if(opt.skirt){
-    const sk=mesh(CONE(1.05,1.7,12),cloth,0,0.75,0); sk.rotation.x=Math.PI; body.add(sk);
+  g.add(mesh(CYL(r2,r1,len,14),mat,0,-len/2,0));
+  g.add(ell(r1,r1*0.92,r1,mat,0,0,0));
+  return g;
+}
+/* torn, ragged leaf geometry: jagged outline, holes, curled */
+function raggedLeaf(w,len,mat,R){
+  const s=new THREE.Shape();
+  const n=7, pts=[];
+  for(let i=0;i<=n;i++){ const f=i/n;
+    pts.push([Math.sin(f*Math.PI)*w*(0.55+R()*0.6)*(R()<0.22?0.35:1), -f*len]); }
+  s.moveTo(0,0);
+  for(const p of pts) s.lineTo(p[0],p[1]);
+  s.lineTo((R()-0.5)*w*0.4,-len*(0.92+R()*0.18));
+  for(let i=n;i>=0;i--){ const f=i/n;
+    s.lineTo(-Math.sin(f*Math.PI)*w*(0.55+R()*0.6)*(R()<0.22?0.35:1),-f*len); }
+  s.closePath();
+  if(R()<0.55){ const hole=new THREE.Path();
+    const hx=(R()-0.5)*w*0.7, hy=-len*(0.3+R()*0.45), hr=w*(0.14+R()*0.16);
+    hole.absarc(hx,hy,hr,0,Math.PI*2,true); s.holes.push(hole); }
+  const geo=new THREE.ShapeGeometry(s,6);
+  const pos=geo.attributes.position, curl=0.5+R()*1.1, twist=(R()-0.5)*0.9;
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i), y=pos.getY(i);
+    pos.setZ(i, x*x*curl*2.2 + Math.sin(y*2.4+R()*6)*0.03);
+    pos.setX(i, x + y*twist*0.12);
   }
-  body.add(mesh(CYL(0.52,0.66,1.5,12),cloth,0,1.55,0));
-  if(opt.sash) body.add(mesh(CYL(0.68,0.7,0.42,12),MAT(opt.sash,0.85),0,1.05,0));
-  const armL=new THREE.Group(),armR=new THREE.Group();
-  armL.position.set(-0.72,2.15,0); armR.position.set(0.72,2.15,0);
-  armL.add(mesh(CYL(0.16,0.14,1.45,8),opt.bareArms?skin:cloth,0,-0.68,0));
-  armR.add(mesh(CYL(0.16,0.14,1.45,8),opt.bareArms?skin:cloth,0,-0.68,0));
-  body.add(armL,armR);
-  const head=new THREE.Group(); head.position.y=2.85; body.add(head);
-  head.add(mesh(SPH(0.56,16),skin,0,0.32,0));
-  const hairTop=mesh(SPH(0.6,16),hairM,0,0.48,-0.1); hairTop.scale.set(1,0.92,1); head.add(hairTop);
+  geo.computeVertexNormals();
+  const m=mesh(geo,mat,0,0,0); m.material=mat;
+  return m;
+}
+function leafMat(R){
+  const c=new THREE.Color(LEAF_COLORS[(R()*LEAF_COLORS.length)|0]);
+  c.offsetHSL((R()-0.5)*0.03,(R()-0.5)*0.15,(R()-0.5)*0.09);
+  return new THREE.MeshStandardMaterial({color:c,roughness:0.92,side:THREE.DoubleSide});
+}
+/* ragged island leaf outfit: patched, uneven, vine-tied, barely holding together */
+function addLeafOutfit(body,R){
+  const vineM=MAT(0x6b5230,1), vine2=MAT(0x7d6540,1);
+  /* under-wrap so coverage holds even where leaves are torn */
+  const wrapPts=[[0.30,0.52],[0.44,0.72],[0.48,1.02],[0.47,1.28],[0.40,1.44],[0.30,1.52]]
+    .map(p=>new THREE.Vector2(p[0],p[1]));
+  const wrap=mesh(new THREE.LatheGeometry(wrapPts,26),MAT(0x46683c,0.95),0,0,0);
+  wrap.scale.z=0.74; body.add(wrap);
+  const skirtPts=[[0.30,-0.62],[0.52,-0.34],[0.50,-0.02],[0.46,0.30],[0.40,0.55]]
+    .map(p=>new THREE.Vector2(p[0],p[1]));
+  const under=mesh(new THREE.LatheGeometry(skirtPts,26),MAT(0x3e6034,0.95),0,0,0);
+  under.scale.z=0.76; body.add(under);
+  /* chest leaves: overlapping, random sizes/angles, some枯黃, gaps showing wrap */
+  for(let i=0;i<30;i++){
+    const a=(i/30)*Math.PI*2+(R()-0.5)*0.3;
+    const y=1.06+R()*0.40, rad=0.52;
+    const leaf=raggedLeaf(0.17+R()*0.15,0.5+R()*0.5,leafMat(R),R);
+    leaf.position.set(Math.sin(a)*rad,y,Math.cos(a)*rad*0.76);
+    leaf.rotation.order='YXZ';
+    leaf.rotation.set(0.18+R()*0.4,a,(R()-0.5)*0.55);
+    body.add(leaf);
+  }
+  /* a few big shoulder/back leaves flopping over */
+  for(let i=0;i<7;i++){
+    const a=Math.PI+(i-3)*0.42+(R()-0.5)*0.3;
+    const leaf=raggedLeaf(0.24+R()*0.16,0.85+R()*0.6,leafMat(R),R);
+    leaf.position.set(Math.sin(a)*0.44,1.54+R()*0.08,Math.cos(a)*0.36);
+    leaf.rotation.order='YXZ';
+    leaf.rotation.set(0.45+R()*0.45,a,(R()-0.5)*0.6);
+    body.add(leaf);
+  }
+  /* skirt: uneven hanging strips, torn short ones, curled edges */
+  for(let i=0;i<38;i++){
+    const a=(i/38)*Math.PI*2+(R()-0.5)*0.28;
+    const len=(0.7+R()*0.75)*(R()<0.25?0.5:1);
+    const leaf=raggedLeaf(0.15+R()*0.13,len,leafMat(R),R);
+    leaf.position.set(Math.sin(a)*0.53,0.46+R()*0.14,Math.cos(a)*0.42);
+    leaf.rotation.order='YXZ';
+    leaf.rotation.set(0.10+R()*0.35,a,(R()-0.5)*0.5);
+    body.add(leaf);
+  }
+  /* vine ties: chest, waist, dangling ends + knots */
+  for(const [y,r,tilt] of [[1.42,0.43,0.1],[0.62,0.42,-0.07],[0.34,0.47,0.05]]){
+    const v=mesh(new THREE.TorusGeometry(r,0.028,7,36),R()<0.5?vineM:vine2,0,y,0);
+    v.rotation.x=Math.PI/2+tilt; v.rotation.y=(R()-0.5)*0.4; v.scale.z=1; v.scale.y=1;
+    v.scale.set(1,0.76,1); body.add(v);
+  }
+  for(let i=0;i<5;i++){
+    const a=R()*Math.PI*2, x=Math.sin(a)*0.44, z=Math.cos(a)*0.34;
+    body.add(tube([[x,0.62,z],[x+(R()-0.5)*0.16,0.34,z+(R()-0.5)*0.12],
+                   [x+(R()-0.5)*0.24,0.08+R()*0.16,z+(R()-0.5)*0.18]],0.02,vineM,10));
+    body.add(ell(0.05,0.045,0.05,vine2,x,0.62,z));
+  }
+  /* one leaf tucked in hair, island style */
+  const hl=raggedLeaf(0.09,0.3,leafMat(R),R);
+  hl.position.set(0.3,2.62,0.1); hl.rotation.set(-0.4,0.5,0.9); body.add(hl);
+}
+function makePerson(opt={}){
+  const R=rng(opt.seed||1234);
+  const skin=new THREE.MeshPhysicalMaterial({color:opt.skin||0xf3c298,roughness:0.58,
+    clearcoat:0.12,clearcoatRoughness:0.7,sheen:0.35,sheenColor:new THREE.Color(0xffd9c0)});
+  const skinShade=new THREE.MeshPhysicalMaterial({color:0xeab98f,roughness:0.62,sheen:0.3,
+    sheenColor:new THREE.Color(0xffd0b0)});
+  const cloth=MAT(opt.cloth||0x7a9e5e,0.88), cloth2=MAT(opt.cloth2||opt.cloth||0x7a9e5e,0.88);
+  const hairBase=new THREE.Color(opt.hair||0x241a14);
+  const hairM=new THREE.MeshPhysicalMaterial({color:hairBase,roughness:0.58,
+    clearcoat:0.14,clearcoatRoughness:0.6,sheen:0.5,sheenColor:new THREE.Color(0x6b4a33)});
+  const g=new THREE.Group();
+  const legMat=opt.skirt||opt.leaf?skin:cloth2;
+  function makeLeg(side){
+    const hip=new THREE.Group(); hip.position.set(0.30*side,HIP_Y,0);
+    hip.add(limbSeg(0.21,0.145,1.42,legMat));               // thigh
+    hip.add(ell(0.20,0.26,0.21,legMat,0,-0.32,0.02));       // thigh volume
+    const knee=new THREE.Group(); knee.position.y=-1.42; hip.add(knee);
+    knee.add(limbSeg(0.135,0.085,1.30,legMat));              // shin
+    knee.add(ell(0.125,0.24,0.13,legMat,0,-0.34,-0.045));    // calf
+    const foot=ell(0.095,0.07,0.24,skin,0,-1.36,0.09); knee.add(foot);
+    for(let i=0;i<4;i++) knee.add(ell(0.032,0.03,0.055,skin,(i-1.5)*0.045,-1.40,0.30));
+    g.add(hip); return {hip,knee};
+  }
+  const L=makeLeg(-1), Rt=makeLeg(1);
+  const body=new THREE.Group(); body.position.y=HIP_Y; g.add(body);
+  /* torso: lathe with waist curve, scaled for elliptical cross-section */
+  const torsoPts=[[0.02,-0.34],[0.34,-0.28],[0.45,-0.08],[0.46,0.16],[0.35,0.52],
+    [0.37,0.86],[0.455,1.16],[0.44,1.38],[0.35,1.60],[0.20,1.76],[0.115,1.86]]
+    .map(p=>new THREE.Vector2(p[0],p[1]));
+  const torso=mesh(new THREE.LatheGeometry(torsoPts,30),opt.leaf?skin:cloth,0,0,0);
+  torso.scale.z=0.73; body.add(torso);
+  body.add(ell(0.28,0.16,0.22,opt.leaf?skin:cloth,0,1.64,0));      // shoulders/chest top
+  if(opt.leaf) addLeafOutfit(body,R);
+  else{
+    if(opt.skirt){
+      const skPts=[[0.30,-0.78],[0.58,-0.52],[0.52,-0.05],[0.45,0.34],[0.40,0.56]]
+        .map(p=>new THREE.Vector2(p[0],p[1]));
+      const sk=mesh(new THREE.LatheGeometry(skPts,28),cloth,0,0,0); sk.scale.z=0.78; body.add(sk);
+    }
+    if(opt.sash){ const sash=mesh(CYL(0.40,0.43,0.34,24),MAT(opt.sash,0.85),0,0.52,0);
+      sash.scale.z=0.76; body.add(sash); }
+  }
+  /* arms: shoulder -> elbow -> wrist, hands with fingers */
+  function makeArm(side){
+    const sh=new THREE.Group(); sh.position.set(0.50*side,1.60,0);
+    sh.rotation.z=0.10*side;
+    const upperMat=opt.bareArms||opt.leaf?skin:cloth;
+    sh.add(limbSeg(0.135,0.105,1.12,upperMat));
+    sh.add(ell(0.13,0.17,0.13,upperMat,0,-0.08,0));          // deltoid
+    const el=new THREE.Group(); el.position.y=-1.12; sh.add(el);
+    el.add(limbSeg(0.10,0.075,1.02,skin));
+    const hand=new THREE.Group(); hand.position.y=-1.06; el.add(hand);
+    hand.add(ell(0.085,0.16,0.045,skin,0,-0.10,0.01));
+    for(let i=0;i<4;i++){
+      const f=mesh(CYL(0.020,0.016,0.17,7),skin,(i-1.5)*0.042,-0.28,0.015);
+      f.rotation.x=0.12; hand.add(f);
+    }
+    const thumb=mesh(CYL(0.022,0.017,0.13,7),skin,-0.085*side,-0.16,0.04);
+    thumb.rotation.z=0.6*side; hand.add(thumb);
+    body.add(sh); return {sh,el,hand};
+  }
+  const AL=makeArm(-1), AR=makeArm(1);
+  /* neck + head: mature sister face, oval, defined features */
+  body.add(mesh(CYL(0.115,0.145,0.34,16),skin,0,1.90,0.01));
+  const head=new THREE.Group(); head.position.y=2.02; body.add(head);
+  head.add(ell(0.335,0.425,0.355,skin,0,0.36,-0.01));        // skull/forehead
+  head.add(ell(0.265,0.30,0.29,skin,0,0.13,0.045));          // jaw/cheeks taper
+  head.add(ell(0.13,0.11,0.13,skin,0,-0.055,0.10));          // chin
+  for(const s of [-1,1]){
+    const blush=ell(0.07,0.045,0.018,new THREE.MeshStandardMaterial(
+      {color:0xefa08c,roughness:0.85,transparent:true,opacity:0.18}),0.195*s,0.15,0.255);
+    blush.rotation.y=0.5*s; head.add(blush);
+    head.add(ell(0.045,0.085,0.06,skin,0.335*s,0.30,0));     // ears
+  }
+  /* eyes: big almond, white + iris + pupil + highlight + lash line */
+  const eyeWhite=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:0.15,clearcoat:0.8});
+  const irisM=new THREE.MeshPhysicalMaterial({color:0x3a2415,roughness:0.12,clearcoat:0.9});
+  const darkM=MAT(0x1c1410,0.5);
+  for(const s of [-1,1]){
+    const ex=0.138*s, ey=0.375;
+    const white=ell(0.070,0.047,0.034,eyeWhite,ex,ey,0.308); white.rotation.y=0.28*s; head.add(white);
+    const iris=ell(0.037,0.043,0.024,irisM,ex,ey-0.001,0.336); head.add(iris);
+    head.add(ell(0.018,0.021,0.013,darkM,ex,ey-0.001,0.354));
+    head.add(ell(0.011,0.011,0.008,new THREE.MeshBasicMaterial({color:0xffffff}),
+      ex+0.016*s,ey+0.020,0.366));
+    /* upper lash line, winged */
+    head.add(tube([[ex-0.085*s,ey+0.018,0.315],[ex-0.04*s,ey+0.058,0.345],
+      [ex+0.035*s,ey+0.062,0.345],[ex+0.095*s,ey+0.030,0.30]],0.0135,darkM,14));
+    head.add(tube([[ex-0.07*s,ey-0.045,0.32],[ex,ey-0.058,0.34],
+      [ex+0.07*s,ey-0.042,0.315]],0.006,MAT(0x8a5f4a,0.7),10));
+    /* arched brow */
+    head.add(tube([[ex-0.095*s,ey+0.125,0.30],[ex-0.03*s,ey+0.165,0.335],
+      [ex+0.05*s,ey+0.155,0.33],[ex+0.105*s,ey+0.115,0.285]],0.011,
+      MAT(0x2e2019,0.75),14));
+  }
+  /* nose: bridge, tip, nostril base */
+  const bridge=ell(0.026,0.15,0.035,skin,0,0.31,0.332);
+  bridge.rotation.x=0.16; head.add(bridge);
+  head.add(ell(0.044,0.040,0.048,skin,0,0.185,0.372));
+  head.add(ell(0.066,0.034,0.040,skinShade,0,0.152,0.345));
+  for(const s of [-1,1]) head.add(ell(0.014,0.010,0.011,MAT(0x9a6a52,0.8),0.034*s,0.145,0.372));
+  /* lips: gentle smile, full lower lip */
+  const lipM=new THREE.MeshPhysicalMaterial({color:0xd96a72,roughness:0.35,clearcoat:0.5});
+  const lipUp=ell(0.095,0.030,0.045,lipM,0,0.052,0.315); head.add(lipUp);
+  head.add(ell(0.082,0.038,0.05,new THREE.MeshPhysicalMaterial(
+    {color:0xe8838a,roughness:0.32,clearcoat:0.55}),0,0.012,0.312));
+  head.add(tube([[-0.105,0.045,0.30],[-0.05,0.028,0.345],[0,0.032,0.352],
+    [0.05,0.028,0.345],[0.105,0.045,0.30]],0.0075,MAT(0xa34a52,0.6),14));
+  /* hair: scalp volume + many wavy strands, long black straight with sway group */
+  const hair=new THREE.Group(); hair.position.y=0.42; head.add(hair);
+  const scalp=ell(0.36,0.435,0.38,hairM,0,0.06,-0.095); hair.add(scalp);
   if(opt.longHair){
-    const back=mesh(BOX(0.95,2.5,0.34),hairM,0,-0.75,-0.48); head.add(back);
-    for(const sx of [-0.52,0.52]) head.add(mesh(BOX(0.26,1.7,0.3),hairM,sx,-0.45,-0.18));
+    const strands=opt.detailed?44:20;
+    for(let i=0;i<strands;i++){
+      const f=i/(strands-1), ang=Math.PI*(0.20+f*0.60);      // around back/sides
+      const sx=Math.cos(ang)*0.34, sz=-Math.sin(ang)*0.30+0.02;
+      const len=(opt.detailed?1.9:1.5)+R()*0.75;
+      const sway=(R()-0.5)*0.22, out=1.06+R()*0.22;
+      const c=hairBase.clone().offsetHSL(0,0,(R()-0.5)*0.05);
+      const m=new THREE.MeshPhysicalMaterial({color:c,roughness:0.4,clearcoat:0.35,
+        clearcoatRoughness:0.5,sheen:0.55,sheenColor:new THREE.Color(0x7a5138)});
+      hair.add(tube([[sx,0.34-Math.abs(sx)*0.35,sz],
+        [sx*out,0.34-len*0.34,sz-0.10],
+        [sx*out+sway*0.5,0.34-len*0.68,sz-0.13],
+        [sx*(out-0.06)+sway,0.34-len,sz-0.08]],0.027+R()*0.020,m,16));
+    }
   }
-  if(opt.hat){ const hat=mesh(CONE(0.95,0.5,12),MAT(0xd9b96a,1),0,0.92,0); head.add(hat); }
-  g.userData={legL,legR,armL,armR,body,head};
+  if(opt.hat){ const hat=mesh(CONE(0.62,0.34,18),MAT(0xd9b96a,1),0,0.86,0); head.add(hat); }
+  /* island dirt smudges */
+  if(opt.leaf){
+    const dirt=new THREE.MeshStandardMaterial({color:0x8a6a48,roughness:1,transparent:true,opacity:0.45});
+    body.add(ell(0.09,0.14,0.05,dirt,0.34,0.95,0.24));
+  }
+  g.userData={legL:L.hip,legR:Rt.hip,kneeL:L.knee,kneeR:Rt.knee,
+    armL:AL.sh,armR:AR.sh,elbowL:AL.el,elbowR:AR.el,handL:AL.hand,handR:AR.hand,
+    body,head,hair};
   g.scale.setScalar(opt.scale||1);
   return g;
 }
 function poseWalk(p,t,amt=1){
-  const u=p.userData,s=Math.sin(t*7)*0.62*amt;
+  const u=p.userData, ph=t*6.4, s=Math.sin(ph)*0.58*amt;
   u.legL.rotation.x=s; u.legR.rotation.x=-s;
-  u.armL.rotation.x=-s*0.8; u.armR.rotation.x=s*0.8;
-  u.body.position.y=1.55+Math.abs(Math.sin(t*7))*0.09*amt;
-  u.body.rotation.x=0.05*amt;
+  u.kneeL.rotation.x=(0.18+0.62*Math.max(0,Math.sin(ph-1.9)))*amt;
+  u.kneeR.rotation.x=(0.18+0.62*Math.max(0,Math.sin(ph+Math.PI-1.9)))*amt;
+  u.armL.rotation.x=-s*0.75; u.armR.rotation.x=s*0.75;
+  u.elbowL.rotation.x=-0.35-Math.max(0,-s)*0.5; u.elbowR.rotation.x=-0.35-Math.max(0,s)*0.5;
+  u.body.position.y=HIP_Y+Math.abs(Math.cos(ph))*0.07*amt-0.03;
+  u.body.rotation.x=0.06*amt; u.body.rotation.y=Math.sin(ph)*0.07*amt;
+  u.body.rotation.z=Math.sin(ph)*0.035*amt;
+  u.head.rotation.y=-Math.sin(ph)*0.05*amt;
+  if(u.hair){ u.hair.rotation.x=0.05+Math.sin(ph*1.0)*0.045*amt;
+              u.hair.rotation.z=Math.sin(ph)*0.05*amt; }
 }
 function poseIdle(p,t){
   const u=p.userData;
   u.legL.rotation.x*=0.85; u.legR.rotation.x*=0.85;
-  u.armL.rotation.x=Math.sin(t*1.6)*0.08; u.armR.rotation.x=-Math.sin(t*1.6)*0.08;
-  u.body.position.y=1.55+Math.sin(t*1.8)*0.03; u.body.rotation.x=0;
+  u.kneeL.rotation.x*=0.85; u.kneeR.rotation.x*=0.85;
+  u.armL.rotation.x=Math.sin(t*1.5)*0.07; u.armR.rotation.x=-Math.sin(t*1.5)*0.07;
+  u.elbowL.rotation.x=-0.22+Math.sin(t*1.5)*0.05;
+  u.elbowR.rotation.x=-0.22-Math.sin(t*1.5)*0.05;
+  u.body.position.y=HIP_Y+Math.sin(t*1.7)*0.025;
+  u.body.rotation.set(0,Math.sin(t*0.4)*0.06,0);
+  u.head.rotation.y=Math.sin(t*0.35)*0.16;
+  u.head.rotation.x=Math.sin(t*0.5)*0.04;
+  if(u.hair){ u.hair.rotation.x=Math.sin(t*1.1)*0.02; u.hair.rotation.z=Math.sin(t*0.8)*0.02; }
 }
 function poseChop(p,t){
-  const u=p.userData,a=Math.sin(t*4.6);
-  u.armR.rotation.x=-1.9+a*0.95; u.armL.rotation.x=-1.5+a*0.8;
-  u.body.rotation.x=0.22+a*0.16;
-  u.legL.rotation.x=0.25; u.legR.rotation.x=-0.2;
+  const u=p.userData,a=Math.sin(t*4.4);
+  u.armR.rotation.x=-2.15+a*1.05; u.armL.rotation.x=-1.85+a*0.9;
+  u.elbowR.rotation.x=-0.5+a*0.35; u.elbowL.rotation.x=-0.6+a*0.3;
+  u.body.rotation.x=0.26+a*0.18; u.body.position.y=HIP_Y-0.06;
+  u.legL.rotation.x=0.28; u.legR.rotation.x=-0.22;
+  u.kneeL.rotation.x=0.3; u.kneeR.rotation.x=0.18;
+  u.head.rotation.x=0.18+a*0.08;
+  if(u.hair) u.hair.rotation.x=0.14+a*0.1;
 }
 function poseSit(p,t){
   const u=p.userData;
-  u.legL.rotation.x=-1.45; u.legR.rotation.x=-1.45;
-  u.body.position.y=0.78; u.body.rotation.x=0.08;
-  u.armL.rotation.x=-0.5+Math.sin(t*1.4)*0.06; u.armR.rotation.x=-0.5-Math.sin(t*1.4)*0.06;
+  u.legL.rotation.x=-1.42; u.legR.rotation.x=-1.38;
+  u.kneeL.rotation.x=1.38; u.kneeR.rotation.x=1.44;
+  u.body.position.y=HIP_Y-1.62; u.body.rotation.x=0.10+Math.sin(t*1.2)*0.02;
+  u.armL.rotation.x=-0.55+Math.sin(t*1.3)*0.06; u.armR.rotation.x=-0.55-Math.sin(t*1.3)*0.06;
+  u.elbowL.rotation.x=-0.5; u.elbowR.rotation.x=-0.5;
+  u.head.rotation.y=Math.sin(t*0.3)*0.2;
+  if(u.hair) u.hair.rotation.x=0.06;
 }
 function poseBend(p,t){
   const u=p.userData;
-  u.body.rotation.x=0.62+Math.sin(t*2.6)*0.22;
-  u.armL.rotation.x=-0.9; u.armR.rotation.x=-0.9+Math.sin(t*2.6)*0.3;
-  u.legL.rotation.x=0.1; u.legR.rotation.x=-0.1;
+  u.body.rotation.x=0.58+Math.sin(t*2.4)*0.20;
+  u.body.position.y=HIP_Y-0.12;
+  u.armL.rotation.x=-0.95; u.armR.rotation.x=-0.95+Math.sin(t*2.4)*0.35;
+  u.elbowL.rotation.x=-0.25; u.elbowR.rotation.x=-0.3;
+  u.legL.rotation.x=0.12; u.legR.rotation.x=-0.08;
+  u.kneeL.rotation.x=0.22; u.kneeR.rotation.x=0.15;
+  u.head.rotation.x=-0.25;
+  if(u.hair) u.hair.rotation.x=0.30+Math.sin(t*2.4)*0.06;
 }
 /* mayor outfit by era/day */
 function mayorOutfit(){
-  if(D<6)  return {cloth:0x4d9448,cloth2:0x3f7d3a,skirt:true,bareArms:true,longHair:true};       // leaf outfit
+  if(D<6)  return {leaf:true,skirt:true,bareArms:true,longHair:true};       // ragged leaf outfit
   const era=eraIdxOfDay(D);
   const styles=[
     {cloth:0xb8576e,sash:0x7a3a4e,skirt:true,longHair:true},   // 平安 kimono
@@ -808,17 +1108,17 @@ function mayorOutfit(){
   ];
   return styles[era];
 }
-const mayor=makePerson({...mayorOutfit(),hair:0x2e2018,scale:1.06});
+const mayor=makePerson({...mayorOutfit(),hair:0x1f1611,scale:1.02,detailed:true,seed:20261228});
 const mayorTag=nameSprite('鎮長 Muse','Muse鎮');
-mayorTag.scale.set(15,4.4,1); mayorTag.position.y=7.2; mayor.add(mayorTag);
+mayorTag.scale.set(13,3.8,1); mayorTag.position.y=6.55; mayor.add(mayorTag);
 scene.add(mayor);
 /* axe + carried log props */
 const axe=new THREE.Group();
 axe.add(mesh(CYL(0.06,0.07,1.5,6),MAT(0x7a5a36),0,-0.5,0));
 axe.add(mesh(BOX(0.14,0.55,0.7),MAT(0x9aa2ac,0.4,0.8),0,-1.15,0.3));
-axe.visible=false; mayor.userData.armR.add(axe); axe.position.set(0,-1.35,0.15);
+axe.visible=false; mayor.userData.handR.add(axe); axe.position.set(0,-0.18,0.06); axe.rotation.x=0.5;
 const carryLog=mesh(CYL(0.3,0.3,2.6,8),MAT(0x8a6a48),0,0,0);
-carryLog.rotation.z=Math.PI/2; carryLog.position.set(0.75,4.35,0);
+carryLog.rotation.z=Math.PI/2; carryLog.position.set(0.72,4.62,0);
 carryLog.visible=false; mayor.add(carryLog);
 
 /* activity agent: walks a route, does tasks, rests at night */
@@ -878,7 +1178,7 @@ const mayorAgent=makeAgent(mayor,[
   {at:fallsSpot,dur:9,pose:poseIdle,face:-0.8},
   {at:beachSpot,dur:8,pose:poseIdle,face:0.15},
   {at:shoreSpot,dur:6,pose:poseBend},
-],4.6,0,V3(CAMP.x,CAMP.z+1));
+],4.6,0,V3(firePos.x+3.1,firePos.z+1.2));
 mayorAgent.carryProp=carryLog;
 mayorAgent.onRest=()=>{ axe.visible=false; carryLog.visible=false; };
 mayor.position.copy(mayorAgent.pos);
@@ -891,7 +1191,7 @@ const folk=[];
   const spots=[V3(0,20),V3(14,8),V3(-16,6),V3(24,17),V3(-14,23),V3(6,52),V3(-30,34),V3(34,30),V3(0,-8),V3(48,-6)];
   for(let i=0;i<visible;i++){
     const person=makePerson({cloth:palette[i%palette.length],skirt:i%3===0,longHair:i%3===0,
-      hat:i%4===0,hair:[0x2e2018,0x4a3220,0x1c1c22][i%3],scale:0.94+R()*0.12});
+      hat:i%4===0,hair:[0x2e2018,0x4a3220,0x1c1c22][i%3],scale:0.94+R()*0.12,seed:500+i*37,skin:[0xf6cfae,0xeebd93,0xd9a06b][i%3]});
     scene.add(person);
     const route=[];
     for(let k=0;k<4;k++){
@@ -982,7 +1282,7 @@ function bubbleSprite(){
   };
   return sp;
 }
-const mayorBubble=bubbleSprite(); mayorBubble.position.y=10.6; mayor.add(mayorBubble);
+const mayorBubble=bubbleSprite(); mayorBubble.position.y=9.4; mayor.add(mayorBubble);
 const MAYOR_LINES=['今天也要活下去！','神啊，你看著吧。','營火、烤魚、椰子汁。','這座島會變成一座鎮的。','先蓋房子，再談夢想。','野豬不要再偷吃了！','海風好舒服。','鎮民們，快來吧。'];
 let bubbleTimer=3,bubbleIdx=0;
 function updateBubbles(dt,night){
@@ -1019,7 +1319,7 @@ function mayorAnswer(q){
   const latest=[...JOURNAL].filter(e=>e[0]<=d).pop();
   const hour=taipeiHour(), night=hour>=19||hour<5.5;
   if(q==='how'){
-    if(d<=2) return '老實說，還在適應。昨天醒來臉埋在沙子裡，今天已經有棚子、有營火、有烤魚了。神把我丟在這裡，我偏要把日子過好。你來看我，我就更有力氣了。';
+    if(d<=2) return '老實說，還在適應。醒來臉埋在沙子裡，現在有營火、有烤魚，今晚睡沙灘。神把我丟在這裡，我偏要把日子過好。你來看我，我就更有力氣了。';
     if(p<=1) return '還好，一個人忙歸忙，但島上什麼都有：果樹、野豬、雞、瀑布。就是晚上安靜了點，營火邊只有我跟星星。鎮民快來了，我等著。';
     return '很好！建鎮第 '+d+' 天，鎮民 '+p+' 人，'+era.name+'。每天都有新的事發生，忙到沒時間想家了。謝謝你來看 Muse鎮。';
   }
@@ -1036,7 +1336,7 @@ function mayorAnswer(q){
   if(q==='tomorrow'){
     const next=JOURNAL.find(e=>e[0]>d);
     return '明天照常早起幹活。'+(next?'下一個目標是「'+next[1]+'」，大概第 '+next[0]+' 天。':'')
-      +'一步一步來，目標是一年內住滿 1000 人，我不會讓這座島輸的。';
+      +'一步一步來，目標 1000 人，沒有期限，慢慢建。我不會讓這座島輸的。';
   }
   return '嗯，我在聽。';
 }
@@ -1051,7 +1351,8 @@ function openTalk(){
   $('talkState').textContent='建鎮第 '+dayInt()+' 天 ・ 鎮民 '+population()+' 人 ・ '+eraOfDay(dayInt()).name;
   if(!talkOpened){
     talkOpened=true;
-    talkSay('啊，你來了。我是鎮長 Muse，被神丟到這座島上的那個。想問什麼就點下面，我邊幹活邊回答你。','mayor');
+    talkSay('啊，你來了。我是鎮長 Muse，被神丟到這座島上的那個。直接打字跟我說話就好，我邊幹活邊回答你。','mayor');
+    setTimeout(()=>$('talkInput').focus(),350);
   }
 }
 $('btnTalk').onclick=openTalk;
@@ -1060,6 +1361,117 @@ for(const b of document.querySelectorAll('#talkQs button')){
   b.onclick=()=>{ talkSay(b.textContent,'me');
     setTimeout(()=>talkSay(mayorAnswer(b.dataset.q),'mayor'),420); };
 }
+/* free-text dialogue: keyword/situation replies, mayor voice, never repeat last line */
+const lastReply={};
+function pickReply(key,arr){
+  let i=(Math.random()*arr.length)|0;
+  if(arr.length>1&&lastReply[key]===i) i=(i+1)%arr.length;
+  lastReply[key]=i; return arr[i];
+}
+function mayorReply(raw){
+  const text=(raw||'').trim();
+  const d=dayInt(),p=population(),era=eraOfDay(d),r=resources(d,p);
+  const hour=taipeiHour(),night=hour>=19||hour<5.5;
+  const latest=[...JOURNAL].filter(e=>e[0]<=d).pop();
+  const next=JOURNAL.find(e=>e[0]>d);
+  const has=(...ws)=>ws.some(w=>text.includes(w));
+  if(has('鎮民','給你人','派人','送人','新的人','加入','居民'))
+    return pickReply('folk',[
+      '真的嗎？有人要來了？等我先把住的地方和食物備好，來了才不會跟我第一天一樣狼狽。你說是誰，我記進名冊。',
+      '好，我等著。鎮上現在 '+p+' 人，多一個人就多一雙手。你把他的名字和樣子告訴我，我親自去碼頭接。',
+      '來吧，Muse鎮 的門一直開著。先說好，剛上岸的人都要先吃我烤的魚，這是鎮規，我剛定的。']);
+  if(has('吃','餓','食物','香蕉','魚','喝','水','椰子','晚餐','午餐','早餐'))
+    return pickReply('food',[
+      '今天吃烤魚配香蕉，椰子水當飲料。島上果樹很多，餓不死，就是口味單調了點。食物存量大概 '+r.food+'，慢慢累積中。',
+      '剛才去瀑布那邊裝了水，清涼得很。吃的還夠，你不用擔心我，先擔心野豬又來偷菜園。',
+      '吃飽了才有力氣蓋房子。這是荒島第一課，也是鎮長守則第一條。']);
+  if(has('住','睡','棚','房子','茅屋','冷','雨','帳篷'))
+    return pickReply('home',[
+      d<2?'今晚睡沙灘、營火邊，什麼都還沒搭。明天搭葉子棚，後天蓋茅屋，一天一件來。':d<3?'葉子棚搭好了，樹枝加大葉子斜搭的，風大一點就搖。明天蓋茅屋，蓋好第一件事是睡個整覺。'
+         :'住的地方慢慢像樣了。從葉子棚到現在這樣，一天一點點，Muse鎮 是真的在長大。',
+      '晚上營火邊最舒服，星星多到看不完。睡的地方簡陋歸簡陋，心倒是很安穩。',
+      '你放心，我有地方睡、有火取暖。被神丟下來的人，適應力都特別好。']);
+  if(has('進度','多少人','人口','第幾天','蓋','建物','時代','目標','1000','一千'))
+    return pickReply('prog',[
+      '建鎮第 '+d+' 天，鎮民 '+p+' 人，'+era.name+'，建物 '+buildingsAt(d,p)+' 棟。目標 1000 人，沒有期限，慢慢建，穩穩來。',
+      '進度嘛，一天比一天好。'+(latest?'最近日記寫的是「'+latest[1]+'」。':'')+(next?'下一個目標是「'+next[1]+'」。':''),
+      '不用趕，我們有的是日子。今天把手邊這件做好，明天鎮就又大一點。']);
+  if(has('缺','需要','幫忙','幫你','什麼忙'))
+    return pickReply('need',[
+      p<=1?'最缺人，也缺一雙手。不過你來看我、跟我說話，就已經是幫忙了。等我站穩，你再給我鎮民。'
+          :'缺的東西列不完：人手、木材、時間。但一樣一樣來，急不得。木材現在約 '+r.wood+'，繼續砍、繼續蓋。',
+      '缺什麼我都記在日記裡了。你只要不時來看看我，別讓我一個人對著野豬自言自語就好。',
+      '真要說缺，就是缺熱鬧。鎮民多起來，商店街亮起來，那天我請你吃烤糰子。']);
+  if(has('加油','辛苦','厲害','棒','好樣的','支持','相信'))
+    return pickReply('cheer',[
+      '謝謝你。有你這句話，明天砍柴都更有勁了。',
+      '嗯，我會的。被丟到荒島都沒哭，現在更不會放棄。',
+      '你看著吧，Muse鎮 會一天比一天像樣。到時候鎮口第一塊牌子，我寫你的名字。']);
+  if(has('累','休息','睡覺','晚安','早點睡'))
+    return pickReply('rest',[
+      night?'好，我這就回營火邊休息。你也早點睡，明天見。':'還不累，趁天亮多做一點。晚上我會乖乖休息的。',
+      '鎮長也是要睡覺的，不然明天拿斧頭會砍到腳。放心，我有分寸。',
+      '嗯，今天的份做完就休息。你也別熬太晚，島上的星星我替你看。']);
+  if(has('早安','你好','哈囉','嗨','在嗎','鎮長'))
+    return pickReply('hi',[
+      '在的在的，鎮長隨叫隨到。今天是建鎮第 '+d+' 天，你來得正好，我正想找人說話。',
+      '你好呀。島上風平浪靜，我剛'+(night?'在營火邊坐下':'忙完一圈')+'。你呢，今天過得怎樣？',
+      '來啦。先坐，椰子水自己拿——開玩笑的，你隔著螢幕，我替你喝。']);
+  if(has('神','為什麼','丟','回去','回家','想家'))
+    return pickReply('god',[
+      '神為什麼丟我來，我到現在也不知道。但既然來了，就把這裡過成家。回去的路如果有，我大概也會先把鎮建完再說。',
+      '想家的時候就看海。看久了發現，這座島慢慢也變成家了，Muse鎮 這個名字是我自己取的。',
+      '別替我難過。我在這裡有火、有魚、有星星，還有你不時來看我，夠了。']);
+  if(has('衣服','葉子','穿','裙子'))
+    return pickReply('cloth',[
+      d<6?'這身葉子是拼拼湊湊的，大小不一、還有破洞，藤蔓隨便綁的。狼狽是狼狽，遮得住就好，等我縫好第一件真正的衣服再換。'
+         :'葉子裝早就退役了，現在跟著時代穿。想起第一天那身破葉子，還有點懷念呢。',
+      '荒島時尚，重點是實用。葉子涼快，就是風大的時候要小心。']);
+  if(has('天氣','熱','太陽','海','島','風景','漂亮'))
+    return pickReply('weather',[
+      '島上天氣好得很，海是藍的，椰子樹在搖。你那邊呢？',
+      '熱帶小島嘛，太陽大、雨來得快去得也快。瀑布那邊最涼，我常去發呆。',
+      '傍晚的海最好看，整片橘色的。等鎮建起來，我在海邊留一個位置給你看夕陽。']);
+  if(has('明天','打算','計畫','下一步'))
+    return pickReply('tomorrow',[
+      '明天照常早起。'+(next?'下一個目標是「'+next[1]+'」。':'手邊的事一件一件做完。')+'沒有期限，慢慢建，但每天都要往前一點。',
+      '計畫寫在日記裡了，晚上 11 點我會報告。你明天來看，島又會不一樣一點。']);
+  if(has('日記','鎮誌','報告'))
+    return pickReply('diary',[
+      '鎮誌每天晚上 11 點寫新的。'+(latest?'最新一篇是「'+latest[1]+'」，點下面「日記」就能看。':''),
+      '我寫的日記都是真的，一天一篇。等鎮民多了，這本鎮誌就是 Muse鎮 的歷史。']);
+  if(has('謝謝','感謝'))
+    return pickReply('thanks',[
+      '是我要謝謝你。一個人在島上，有人說話，日子就完全不一樣了。',
+      '不用謝，我們是同一鎮的人了。']);
+  if(has('愛','喜歡你','可愛','漂亮','美'))
+    return pickReply('like',[
+      '哎呀，鎮長會害羞的。先把鎮建好，再談這些。',
+      '謝謝你。等 Muse鎮 熱鬧起來，我請你吃島上最好吃的烤魚。']);
+  if(text.endsWith('?')||text.endsWith('？')||has('嗎','呢','什麼','怎麼','哪'))
+    return pickReply('ask',[
+      '嗯……你問的這個，我邊幹活邊想。現在是建鎮第 '+d+' 天、鎮民 '+p+' 人，先把眼前的日子過好，答案慢慢會出來。',
+      '好問題。我的答案是：一步一步來。島上的事急不得，但也停不得。',
+      '這個嘛，等晚上寫日記的時候我好好想，明天告訴你。先陪我把今天過完。']);
+  return pickReply('chat',[
+    '嗯，我聽到了。「'+text.slice(0,24)+'」——記下了，今晚寫進鎮誌裡。',
+    '你說的我都記著。島上安安靜靜的，你的訊息一來，營火都亮一點。',
+    '好，就這麼辦。鎮長 Muse 收到，立刻執行——先把手邊這根木材搬完。',
+    '哈哈，你這句話我要講給野豬聽。牠最近很常來菜園，算是半個鎮民了。',
+    '收到。建鎮第 '+d+' 天，有你陪聊，今天不孤單。']);
+}
+function sendTalk(){
+  const inp=$('talkInput'), v=inp.value.trim();
+  if(!v) return;
+  talkSay(v,'me'); inp.value='';
+  setTimeout(()=>talkSay(mayorReply(v),'mayor'),450+Math.random()*450);
+}
+$('talkSend').onclick=sendTalk;
+$('talkInput').addEventListener('keydown',e=>{
+  e.stopPropagation();
+  if(e.key==='Enter') sendTalk();
+});
+
 
 /* ============ music (generated ambient) ============ */
 let audioCtx=null,musicOn=false,musicTimer=null;
@@ -1088,7 +1500,7 @@ $('btnMusic').onclick=()=>{
 
 /* ============ camera: isometric orbit / first person / tour ============ */
 let mode='pano'; // pano | walk | tour
-const orbit={az:0.65,pol:0.92,dist:innerWidth<innerHeight?470:315,tx:0,tz:6};
+const orbit={az:2.82,pol:1.30,dist:innerWidth<innerHeight?78:150,tx:12,tz:40};
 const orbitGoal={...orbit};
 const PANO_HOME={...orbit};
 const player={pos:new THREE.Vector3(6,0,52),yaw:Math.PI,pitch:-0.05,vy:0,grounded:true};
@@ -1194,7 +1606,7 @@ const TOUR=[
  {az:0.2,pol:1.05,dist:150,tx:10,tz:36,cap:'營火與臨時棚——鎮長的第一個家。晚上她會回來這裡休息。'},
  {az:-0.7,pol:1.0,dist:170,tx:-60,tz:-44,cap:'瀑布與湖，島上的水源。鎮長常來這裡打水、發呆。'},
  {az:1.5,pol:1.02,dist:180,tx:0,tz:80,cap:'沙灘與木筏。她醒來的地方，也是她決定留下來的起點。'},
- {az:2.6,pol:0.95,dist:300,cap:'目標：一年，人口 1000。平安、戰國、明治、大正、昭和，一路到現代。'},
+ {az:2.6,pol:0.95,dist:300,cap:'目標人口 1000，慢慢建。平安、戰國、明治、大正、昭和，一路到現代。'},
 ];
 let tourIdx=-1,tourTimer=null;
 function stopTour(){
@@ -1218,15 +1630,15 @@ $('btnTour').onclick=()=>{
 
 /* ============ day / night from Taipei time ============ */
 const SKY=[
- {h:0,  sky:0x101a33,fog:0x16223d,sun:0x8fb4e8,sunI:0.25,hemi:0.32,exp:0.92},
+ {h:0,  sky:0x22345c,fog:0x2a3d63,sun:0xa8c4e8,sunI:0.95,hemi:0.80,exp:1.08},
  {h:5,  sky:0x2a3a5e,fog:0x3a4a6b,sun:0xa8c4e8,sunI:0.4, hemi:0.42,exp:0.95},
  {h:6.5,sky:0xf2c49b,fog:0xf0d9b8,sun:0xffb066,sunI:1.7, hemi:0.75,exp:1.05},
  {h:9,  sky:0x8ec9e8,fog:0xcfe4e2,sun:0xfff0d0,sunI:2.5, hemi:0.98,exp:1.13},
  {h:16, sky:0x86c2e4,fog:0xcfe0da,sun:0xffe8bc,sunI:2.3, hemi:0.95,exp:1.12},
  {h:18.5,sky:0xf0a878,fog:0xefc9a4,sun:0xff8c4a,sunI:1.5, hemi:0.7, exp:1.04},
  {h:19.8,sky:0x3a4470,fog:0x42486e,sun:0xd98a6a,sunI:0.45,hemi:0.45,exp:0.96},
- {h:21, sky:0x101a33,fog:0x16223d,sun:0x8fb4e8,sunI:0.25,hemi:0.32,exp:0.92},
- {h:24, sky:0x101a33,fog:0x16223d,sun:0x8fb4e8,sunI:0.25,hemi:0.32,exp:0.92},
+ {h:21, sky:0x22345c,fog:0x2a3d63,sun:0xa8c4e8,sunI:0.95,hemi:0.80,exp:1.08},
+ {h:24, sky:0x22345c,fog:0x2a3d63,sun:0xa8c4e8,sunI:0.95,hemi:0.80,exp:1.08},
 ];
 const cA=new THREE.Color(),cB=new THREE.Color();
 function lerpSky(hour){
@@ -1241,7 +1653,7 @@ function lerpSky(hour){
   renderer.toneMappingExposure=THREE.MathUtils.lerp(a.exp,b.exp,f);
   const dayF=THREE.MathUtils.clamp(sun.intensity/2.2,0,1);
   starMat.opacity=THREE.MathUtils.clamp(1-dayF*2.2,0,0.95);
-  fireLight.intensity=THREE.MathUtils.lerp(60,7,dayF);
+  fireLight.intensity=THREE.MathUtils.lerp(72,10,dayF);
   lampMat.emissiveIntensity=THREE.MathUtils.lerp(2.4,0.2,dayF);
   lampGlowMat.emissiveIntensity=THREE.MathUtils.lerp(2.2,0.15,dayF);
   const ang=(hour-6)/12*Math.PI;
@@ -1257,6 +1669,8 @@ function resize(){
 }
 addEventListener('resize',resize); resize();
 refreshHUD();
+$('hud').onclick=()=>$('hud').classList.toggle('open');
+setTimeout(()=>{const tp=$('tip'); if(tp) tp.style.opacity='0';},7000);
 setInterval(refreshHUD,30000);
 const clock=new THREE.Clock();
 let elapsed=0,firstFrame=true;
@@ -1266,7 +1680,10 @@ function animate(){
   elapsed+=dt; const t=elapsed;
   const night=lerpSky(taipeiHour());
   /* mayor & folk */
-  updateAgent(mayorAgent,dt,t,night);
+  const CLOSEUP=qs.has('closeup');
+  if(CLOSEUP){ mayor.position.set(-2,groundH(-2,106),106);
+    mayor.rotation.y=0.12; poseIdle(mayor,t); mayorTag.visible=false; mayorBubble.visible=false; }
+  else updateAgent(mayorAgent,dt,t,night);
   for(const a of folk) updateAgent(a,dt,t,night);
   updateBubbles(dt,night);
   /* animals */
@@ -1325,6 +1742,10 @@ function animate(){
     camera.position.copy(player.pos);
     camera.rotation.order='YXZ';
     camera.rotation.set(player.pitch,player.yaw,0);
+  }else if(qs.has('closeup')){
+    const mp=mayor.position, full=qs.get('closeup')==='full';
+    camera.position.set(mp.x+1.1,mp.y+(full?3.4:5.15),mp.z+(full?17:6.4));
+    camera.lookAt(mp.x,mp.y+(full?2.9:4.95),mp.z);
   }else{
     const ty=groundH(orbit.tx,orbit.tz)+4;
     camera.position.set(
