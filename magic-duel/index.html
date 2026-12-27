@@ -14,7 +14,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1d;color:#f3ead8;
 #home .sub{text-align:center;color:#b9c4ee;font-size:13px;letter-spacing:3px;margin:4px 0 10px}
 #ver{text-align:center;color:#8fa0d8;font-size:12px}
 #selInfo{text-align:center;font-size:15px;color:#ffe9b0;min-height:22px}
-#roster{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 2px;touch-action:pan-y}
+#roster{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:max-content;align-content:start;gap:8px;padding:8px 2px 16px;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin}
+#roster,#roster *{touch-action:pan-y}
+#roster .card canvas,#roster .card .nm,#roster .card .ti{pointer-events:none}
+#stageRow,#startBtn,.howto{flex:none}
 .card{background:linear-gradient(180deg,#232c58,#151c3d);border:1px solid #4a5aa8;border-radius:12px;padding:6px 2px 5px;text-align:center;cursor:pointer}
 .card.sel{border-color:#ffd76a;box-shadow:0 0 12px #ffd76a88;background:linear-gradient(180deg,#3a2f63,#1d1a45)}
 .card canvas{width:52px;height:52px}
@@ -41,16 +44,16 @@ button{font-family:inherit;background:#232c58;color:#f3ead8;border:1px solid #5a
 #hpFill{background:linear-gradient(90deg,#ff7a4d,#ff3b30)}#mpFill{background:linear-gradient(90deg,#5ec8ff,#2e7bff)}#rsFill{background:linear-gradient(90deg,#ffe27a,#ff9d2e)}
 .barRow .val{width:38px;font-size:17px}
 #pauseBtn{position:absolute;top:calc(72px + env(safe-area-inset-top));right:16px;width:44px;height:44px;font-size:17px;pointer-events:auto;background:#0006;border-color:#ffffff55}
-#castFrame{position:absolute;left:13%;right:13%;top:24%;height:29%;border:1px solid #ffffff2e;pointer-events:none}
+#castFrame{position:absolute;left:5%;right:5%;top:17%;height:48%;border:1px solid #ffffff2e;pointer-events:none}
 #castFrame:before,#castFrame:after{content:"";position:absolute;width:22px;height:22px;border:2px solid #ffffffaa}
 #castFrame:before{left:-2px;top:-2px;border-right:none;border-bottom:none}
 #castFrame:after{right:-2px;bottom:-2px;border-left:none;border-top:none}
-#castHint{position:absolute;left:0;right:0;top:53.5%;text-align:center;color:#ffffffcc;font-size:13px;letter-spacing:2px;text-shadow:0 1px 6px #000}
+#castHint{position:absolute;left:0;right:0;top:66%;text-align:center;color:#ffffffcc;font-size:13px;letter-spacing:2px;text-shadow:0 1px 6px #000}
 #msg{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:21px;letter-spacing:3px;color:#ffe9b0;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .25s}
-#joy{position:absolute;left:22px;bottom:196px;width:118px;height:118px;border:2px solid #ffffff55;border-radius:50%;background:#ffffff10;pointer-events:auto}
+#joy{display:none;position:absolute;left:22px;bottom:196px;width:118px;height:118px;border:2px solid #ffffff55;border-radius:50%;background:#ffffff10;pointer-events:auto}
 #joyKnob{position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:#ffffff55}
-.actBtn{position:absolute;right:20px;width:86px;height:86px;border-radius:50%;background:#0a0f28aa;border:2px solid #c9a44e;font-size:19px;letter-spacing:3px;pointer-events:auto;color:#f6e7c1}
-#shieldBtn{bottom:296px}#dodgeBtn{bottom:196px}
+.actBtn{position:absolute;right:16px;width:106px;height:106px;border-radius:50%;background:#0a0f28aa;border:2px solid #c9a44e;font-size:19px;letter-spacing:3px;pointer-events:auto;color:#f6e7c1}
+#shieldBtn{bottom:330px}#dodgeBtn{bottom:212px}
 .actBtn:active,.actBtn.down{background:#c9a44e;color:#201503}
 #book{position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:6px 6px 4px;pointer-events:auto;background:linear-gradient(180deg,transparent,#060818d9 32%)}
 .rune{text-align:center;padding:3px 0 2px;border-radius:8px;cursor:pointer}
@@ -80,12 +83,12 @@ button{font-family:inherit;background:#232c58;color:#f3ead8;border:1px solid #5a
 
 <div id="home" class="screen on">
   <h1>JJ 魔法對決</h1><div class="sub">畫 符 施 法 ・ 大 教 堂 決 鬥</div>
-  <div id="ver">v1.2.0</div>
+  <div id="ver">v1.2.1</div>
   <div id="selInfo"></div>
   <div id="roster"></div>
   <div id="stageRow"><button id="stPrev">‹</button><span id="stageTxt"></span><button id="stNext">›</button></div>
   <button id="startBtn">進 入 決 鬥</button>
-  <div class="howto">在畫面中央框框裡用手指畫出符文施法，畫得越像威力越強。<br>底部是法術書，點一下看符文照著畫。左搖桿移動，右邊護障擋魔法、閃步躲開。<br>大魔法會打碎石柱、玻璃、火盆，落石也會砸到人，小心！</div>
+  <div class="howto">在畫面中央框框裡用手指畫出符文施法，畫得越像威力越強。<br>不用移動，角色會自動走位閃招，你只要一根手指畫符；畫符時時間變慢。下面左右滑就能閃開，右邊大按鈕護障偶爾點一下。<br>大魔法會打碎石柱、玻璃、火盆，落石也會砸到人，小心！</div>
 </div>
 
 <div id="hud">
@@ -97,7 +100,7 @@ button{font-family:inherit;background:#232c58;color:#f3ead8;border:1px solid #5a
     <div class="barRow"><span class="lb">共鳴</span><div class="barBg"><div class="barFill" id="rsFill"></div></div><span class="val" id="rsVal">0</span></div>
   </div>
   <button id="pauseBtn">❚❚</button>
-  <div id="castFrame"></div><div id="castHint">在框框裡畫符文施法</div>
+  <div id="castFrame"></div><div id="castHint">不用移動，角色自動走位・一指畫符施法・下面左右滑閃開</div>
   <div id="msg"></div>
   <div id="practice"><div class="big"></div><div class="pn"></div></div>
   <div id="joy"><div id="joyKnob"></div></div>
@@ -208,14 +211,14 @@ function normalize(pts){let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
  return pts.map(p=>[(p[0]-cx)/sx+.5,(p[1]-cy)/sy+.5]);}
 const TPL=SPELLS.map(s=>normalize(resample(s.tpl,32)));
 function recognize(raw){
- if(raw.length<4)return null;
+ if(raw.length<3)return null;
  let L=0;for(let i=1;i<raw.length;i++)L+=Math.hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]);
- if(L<40)return null;
+ if(L<24)return null;
  const p=normalize(resample(raw,32)),pr=p.slice().reverse();
  let best=null,bestD=1e9,second=1e9;
  TPL.forEach((t,i)=>{let d1=0,d2=0;for(let k=0;k<32;k++){d1+=Math.hypot(p[k][0]-t[k][0],p[k][1]-t[k][1]);d2+=Math.hypot(pr[k][0]-t[k][0],pr[k][1]-t[k][1]);}
   const d=Math.min(d1,d2)/32;if(d<bestD){second=bestD;bestD=d;best=i;}else if(d<second)second=d;});
- const acc=clamp(1-bestD/.42,0,1);
+ const acc=clamp(1-bestD/.58,0,1);
  return{idx:best,acc,dist:bestD,margin:second-bestD};
 }
 
@@ -1266,6 +1269,10 @@ ROSTER.forEach(ch=>{
  d.onclick=()=>{save.sel=ch.id;persist();document.querySelectorAll(".card").forEach((e,i)=>e.classList.toggle("sel",i===ch.id));updHome();};
  rosterEl.appendChild(d);
 });
+let rosterDragY=null,rosterDragged=false;
+rosterEl.addEventListener("pointerdown",e=>{rosterDragY=e.clientY;rosterDragged=false;},{passive:true});
+rosterEl.addEventListener("pointermove",e=>{if(rosterDragY!==null&&Math.abs(e.clientY-rosterDragY)>10)rosterDragged=true;},{passive:true});
+rosterEl.addEventListener("click",e=>{if(rosterDragged){e.preventDefault();e.stopPropagation();rosterDragged=false;}},true);
 function updHome(){
  const ch=ROSTER[save.sel];
  $("selInfo").textContent="出戰："+ch.name+"（"+ch.title+"） 生命"+ch.hp+" 魔力"+ch.mp;
@@ -1299,7 +1306,7 @@ function newBattle(stage){
   px:.3,py:.8,ex:.56,ey:.55,joy:{x:0,y:0,id:null},
   shield:0,shieldCd:0,dodge:0,dodgeCd:0,wall:0,buff:0,freeze:0,cage:0,decoy:0,
   projs:[],parts:[],floats:[],trail:[],drawing:null,
-  eTimer:2.2,eTele:0,eCast:0,pCast:0,shake:0,flash:0,eHurt:0,
+  eTimer:3.2,eTele:0,eCast:0,pCast:0,shake:0,flash:0,eHurt:0,
   hits:0,reflects:0,combo:0,maxCombo:0,lastCast:-9,diff};
  SPELLS.forEach(s=>s.cd=0);
  $("bossName").innerHTML=ec.name.split("").join(" ")+' <small>'+ec.title+"</small>";
@@ -1319,7 +1326,7 @@ function castSpell(idx,acc){
  if(s.kind==="ult"&&G.rs<100){showMsg("天劫需要共鳴 100（現在 "+Math.floor(G.rs)+"）");fizzle();return;}
  if(G.mp<s.mp){showMsg("魔力不足："+s.name+" 需要 "+s.mp);fizzle();return;}
  G.mp-=s.mp;s.cd=s.kind==="ult"?3:1.1;
- const power=.55+acc*.85; // accuracy matters
+ const power=.7+acc*.7; // accuracy matters
  G.rs=clamp(G.rs+(s.kind==="ult"?-100:6+acc*12),0,100);
  if(G.t-G.lastCast<4)G.combo++;else G.combo=1;
  G.lastCast=G.t;G.maxCombo=Math.max(G.maxCombo,G.combo);
@@ -1360,7 +1367,7 @@ function enemyCast(){
  const dmg=Math.round((9+G.stage*1.3)*rnd(.85,1.2)*(heavy?1.35:1));
  const tx=G.decoy>0?clamp(G.px+(Math.random()<.5?-.24:.24),.08,.8):G.px;
  if(G.decoy>0)floatTxt(G.px,G.py-.5,"幻影騙過了！","#7ef0d4");
- G.projs.push({x:G.ex,y:G.ey-.17,tx,ty:G.py-.24,dmg,color:s.color,from:"e",delay:0,sp:.68+G.stage*.02,r:10,kind:s.kind,power:s.dmg,spell:s.name,fx:idx});
+ G.projs.push({x:G.ex,y:G.ey-.17,tx,ty:G.py-.24,dmg,color:s.color,from:"e",delay:0,sp:Math.min(.82,.52+G.stage*.016),r:10,kind:s.kind,power:s.dmg,spell:s.name,fx:idx});
  G.eCast=.45;burst(G.ex,G.ey-.17,s.color,12,.15);
  castFX(idx,false);
 }
@@ -1368,7 +1375,7 @@ function hurtPlayer(d){
  if(G.dodge>0){floatTxt(G.px,G.py-.42,"閃開！","#aee6ff");return;}
  if(G.wall>0){floatTxt(G.px,G.py-.42,"岩壁擋下","#ffb35e");G.rs=clamp(G.rs+8,0,100);return;}
  if(G.shield>0){
-   if(G.shield>.28){ // perfect reflect window (just pressed)
+   if(G.shield>.38){ // perfect reflect window (generous) (just pressed)
      G.reflects++;G.rs=clamp(G.rs+22,0,100);
      G.projs.push({x:G.px,y:G.py-.26,tx:G.ex,ty:G.ey-.16,dmg:Math.round(d*1.6),color:"#ffe27a",from:"p",delay:0,sp:1.8,r:10});
      floatTxt(G.px,G.py-.45,"完美反射！","#ffe27a");showMsg("完美反射！");return;}
@@ -1417,33 +1424,60 @@ const joyEnd=e=>{if(G&&G.joy.id===e.pointerId){G.joy={x:0,y:0,id:null};knob.styl
 joyEl.addEventListener("pointerup",joyEnd);joyEl.addEventListener("pointercancel",joyEnd);
 
 $("shieldBtn").addEventListener("pointerdown",e=>{e.preventDefault();if(mode!=="battle"||!G)return;
- if(G.shieldCd<=0){G.shield=.55;G.shieldCd=.9;$("shieldBtn").classList.add("down");setTimeout(()=>$("shieldBtn").classList.remove("down"),300);}});
-$("dodgeBtn").addEventListener("pointerdown",e=>{e.preventDefault();if(mode!=="battle"||!G)return;
- if(G.dodgeCd<=0){G.dodge=.42;G.dodgeCd=1.1;G.px=clamp(G.px+(G.joy.x|| (G.px<.5?.16:-.16))*.22,.1,.62);
-  burst(G.px,G.py-.1,"#aee6ff",10,.15);}});
+ if(G.shieldCd<=0){G.shield=.7;G.shieldCd=.9;$("shieldBtn").classList.add("down");setTimeout(()=>$("shieldBtn").classList.remove("down"),300);}});
+function doDodge(dir){
+ if(mode!=="battle"||!G||G.over||G.dodgeCd>0)return false;
+ G.dodge=.45;G.dodgeCd=.85;G.dodgeDir=dir;
+ G.px=clamp(G.px+dir*.13,.08,.64);
+ burst(G.px,G.py-.1,"#aee6ff",12,.18);
+ floatTxt(G.px,G.py-.45,dir<0?"← 閃開":"閃開 →","#aee6ff");
+ return true;}
+$("dodgeBtn").addEventListener("pointerdown",e=>{e.preventDefault();
+ const inc=G&&G.projs.filter(p=>p.from==="e"&&!p.done).sort((a,b)=>Math.abs(a.x-G.px)-Math.abs(b.x-G.px))[0];
+ doDodge(inc?(G.px<inc.tx?-1:1):(G&&G.px<.36?1:-1));});
+// bottom-area swipe left/right = dash dodge (below cast area, over spellbook strip)
+let swipeStart=null;
+addEventListener("pointerdown",e=>{
+ if(mode!=="battle"||!G||G.over)return;
+ if(e.clientY>H*.78)swipeStart={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId};
+},{passive:true});
+addEventListener("pointermove",e=>{
+ if(!swipeStart||e.pointerId!==swipeStart.id)return;
+ const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;
+ if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.4&&performance.now()-swipeStart.t<500){
+   if(doDodge(dx<0?-1:1)){ // clear any spellbook practice tap triggered by the swipe
+     practiceIdx=-1;$("practice").style.display="none";
+     document.querySelectorAll(".rune").forEach(el=>el.classList.remove("practice"));}
+   swipeStart=null;}
+},{passive:true});
+addEventListener("pointerup",()=>{swipeStart=null;},{passive:true});
+addEventListener("pointercancel",()=>{swipeStart=null;},{passive:true});
 
 // drawing on canvas (center area only; HUD controls are DOM above)
 cv.addEventListener("pointerdown",e=>{
  if(mode!=="battle"||!G||G.over)return;
  const fx=e.clientX/W,fy=e.clientY/H;
- if(fy>.72)return; // spellbook zone
+ if(fy>.80||fy<.10)return; // spellbook / top bar zones only
  G.drawing=[[e.clientX,e.clientY]];G.trail=[[e.clientX,e.clientY]];
  cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener("pointermove",e=>{
  if(!G||!G.drawing)return;
  const last=G.drawing[G.drawing.length-1];
- if(Math.hypot(e.clientX-last[0],e.clientY-last[1])>5){G.drawing.push([e.clientX,e.clientY]);G.trail.push([e.clientX,e.clientY]);}
-});
+ if(Math.hypot(e.clientX-last[0],e.clientY-last[1])>3){G.drawing.push([e.clientX,e.clientY]);G.trail.push([e.clientX,e.clientY]);
+   const now=performance.now();
+   if(G.drawing.length>5&&now-(G.hintAt||0)>140){G.hintAt=now;const r=recognize(G.drawing);
+    if(r)$("castHint").textContent="最像 "+SPELLS[r.idx].sym+" "+SPELLS[r.idx].name+"（放開施放）";}}
+ });
 function drawEnd(e){
  if(!G||!G.drawing)return;
  const raw=G.drawing;G.drawing=null;
  const r=recognize(raw);
- if(!r||r.acc<.42){
+ if(!r||r.acc<.26){
    showMsg(r?("符文不成形…最像「"+SPELLS[r.idx].sym+" "+SPELLS[r.idx].name+"」，照法術書再畫一次"):"畫大一點，在框框裡畫出符文");
    fizzle();setTimeout(()=>{if(G)G.trail=[];},350);return;
  }
- castSpell(r.idx,r.acc);
+ $("castHint").textContent="不用移動，角色自動走位・一指畫符施法・下面左右滑閃開";castSpell(r.idx,r.acc);
  setTimeout(()=>{if(G)G.trail=[];},300);
 }
 cv.addEventListener("pointerup",drawEnd);cv.addEventListener("pointercancel",drawEnd);
@@ -1452,26 +1486,36 @@ cv.addEventListener("pointerup",drawEnd);cv.addEventListener("pointercancel",dra
 function update(dt){
  if(mode!=="battle"||!G||G.over)return;
  G.t+=dt;
- G.mp=clamp(G.mp+dt*4.5,0,G.mpmax);
+ G.mp=clamp(G.mp+dt*8.5,0,G.mpmax);
  SPELLS.forEach(s=>s.cd=Math.max(0,s.cd-dt));
  for(const k of ["shield","shieldCd","dodge","dodgeCd","wall","buff","freeze","cage","decoy","eCast","pCast","flash","eHurt"])
    G[k]=Math.max(0,G[k]-dt);
  G.shake=Math.max(0,G.shake-dt*1.6);
  // move
- const sp=.34*G.pc.spd*(G.dodge>0?1.9:1);
- G.px=clamp(G.px+G.joy.x*sp*dt,.08,.64);
- G.py=clamp(G.py+G.joy.y*sp*.55*dt,.66,.88);
+ // fully automatic movement: strafe, keep range, sidestep incoming spells
+ const anchor=.30+Math.sin(G.t*.55)*.11;
+ let mvx=clamp((anchor-G.px)*1.6,-.24,.24);
+ const inc=G.projs.filter(p=>p.from==="e"&&!p.done&&p.delay<=0)
+   .sort((a,b)=>Math.hypot(a.x-G.px,a.y-G.py)-Math.hypot(b.x-G.px,b.y-G.py))[0];
+ if(inc&&Math.hypot(inc.x-G.px,inc.y-G.py)<.42)
+   mvx=(G.px<inc.tx?-1:1)*.55;
+ else if(G.eTele>0)mvx=(G.px<.34?1:-1)*.3;
+ if(G.dodge>0&&G.dodgeDir)mvx=G.dodgeDir*.85;
+ G.px=clamp(G.px+mvx*G.pc.spd*dt,.08,.64);
+ G.py=clamp(G.py+(.80-G.py)*1.8*dt,.66,.88);
  // enemy AI
  if(G.freeze<=0&&G.cage<=0){
    G.ex=clamp(G.ex+Math.sin(G.t*.7)*.05*dt,.34,.78);
    G.eTimer-=dt;
-   if(G.eTimer<.75&&G.eTele===0)G.eTele=.75;
-   if(G.eTimer<=0){enemyCast();G.eTele=0;G.eTimer=rnd(2.1,3.2)-Math.min(.9,G.stage*.05);}
+   const tele=G.stage<5?1.5:G.stage<12?1.1:.8;
+   if(G.eTimer<tele&&G.eTele===0)G.eTele=tele;
+   if(G.eTimer<=0){enemyCast();G.eTele=0;G.eTimer=Math.max(1.7,rnd(3.0,4.0)-Math.min(1.1,G.stage*.06));}
  }else G.eTele=0;
  G.eTele=Math.max(0,G.eTele-dt);
  // projectiles
  for(const p of G.projs){
    if(p.delay>0){p.delay-=dt;continue;}
+   if(p.from==="p"&&p.kind!=="aoe"&&p.kind!=="ult"){p.tx=G.ex;p.ty=G.ey-.16;} // auto-aim
    const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy),step=p.sp*dt;
    if(d<step+.02){p.done=true;
      const heavyFx=[2,9,11,16,17,18,19].includes(p.fx);
@@ -1526,7 +1570,8 @@ function render(t){
  }
 }
 function loop(ts){
- const dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;
+ let dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;
+ if(mode==="battle"&&G&&G.drawing&&G.drawing.length>2)dt*=.25; // slow-mo while drawing
  if(window.__hold){requestAnimationFrame(loop);return;}
  update(dt);render(ts/1000);
  requestAnimationFrame(loop);
@@ -1538,8 +1583,8 @@ window.__game={handleBack(){if(mode==="battle"){$("pause").classList.add("on");m
  if(mode==="pause"){$("pause").classList.remove("on");mode="battle";return "stay";}
  if(mode==="end"){goHome();return "stay";}return "exit";},
  state:()=>({mode,roster:ROSTER.length,spells:SPELLS.length,
-   php:G&&G.php,ehp:G&&G.ehp,mp:G&&G.mp,rs:G&&G.rs,hits:G&&G.hits,reflects:G&&G.reflects,over:G&&G.over}),
- start:s=>newBattle(s||0),recognize,cast:castSpell,spells:SPELLS,
+   php:G&&G.php,ehp:G&&G.ehp,mp:G&&G.mp,rs:G&&G.rs,hits:G&&G.hits,reflects:G&&G.reflects,over:G&&G.over,px:G&&G.px,t:G&&G.t,projs:G?G.projs.length:0,dodge:G&&G.dodge,dodgeDir:G&&G.dodgeDir}),
+ start:s=>newBattle(s||0),recognize,cast:castSpell,spells:SPELLS,step:dt=>{update(dt);},
  fxDemo:i=>{if(!G)newBattle(0);G.mp=999;G.rs=100;SPELLS.forEach(s=>s.cd=0);castSpell(i,1);return SPELLS[i].name;},fxCount:()=>fxList.length,stepFx:dt=>{for(let k=0;k<10;k++){for(const f of fxList){f.t+=dt/10;try{f.update(f.t,dt/10);}catch(e){}}}render(performance.now()/1000);},destroyDemo:()=>{ // heavy spell collapses pillar/glass/torch for screenshot
    if(!G)newBattle(0);
    explodeAt(V3(-4.4,2.6,-5.5),4.6,90,"p");
