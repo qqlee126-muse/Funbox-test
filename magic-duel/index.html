@@ -83,12 +83,12 @@ button{font-family:inherit;background:#232c58;color:#f3ead8;border:1px solid #5a
 
 <div id="home" class="screen on">
   <h1>JJ 魔法對決</h1><div class="sub">畫 符 施 法 ・ 大 教 堂 決 鬥</div>
-  <div id="ver">v1.2.2</div>
+  <div id="ver">v1.2.3</div>
   <div id="selInfo"></div>
   <div id="roster"></div>
   <div id="stageRow"><button id="stPrev">‹</button><span id="stageTxt"></span><button id="stNext">›</button></div>
   <button id="startBtn">進 入 決 鬥</button>
-  <div class="howto">在畫面大範圍畫符文施法，畫出框外也沒關係，畫得越像威力越強。<br>不用移動，角色會自動走位閃招，你只要一根手指畫符；畫符時時間變慢。下面左右滑就能閃開，右邊大按鈕護障偶爾點一下。<br>大魔法會打碎石柱、玻璃、火盆，落石也會砸到人，小心！</div>
+  <div class="howto">20 招都是一筆好畫的簡單符號（— V ○ Z ∧ U M W □ S △ X ～ 7 T N ＞ C Q Y），畫一半也認得，畫出框外也沒關係。<br>不用移動，角色會自動走位閃招，你只要一根手指畫符；畫符時時間變慢。下面左右滑就能閃開，右邊大按鈕護障偶爾點一下。<br>大魔法會打碎石柱、玻璃、火盆，落石也會砸到人，小心！</div>
 </div>
 
 <div id="hud">
@@ -172,27 +172,28 @@ function heart(){const p=[];for(let i=0;i<=28;i++){const t=i/28*Math.PI*2;const 
 function spiral(){const p=[];for(let i=0;i<=36;i++){const t=i/36,a=t*Math.PI*5,r=.46*(1-t*.85);p.push([.5+r*Math.cos(a),.5+r*Math.sin(a)]);}return p;}
 function star(){const p=[];for(let i=0;i<=10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?.2:.47;p.push([.5+r*Math.cos(a),.5+r*Math.sin(a)]);}return p;}
 function inf(){const p=[];for(let i=0;i<=36;i++){const t=i/36*Math.PI*2;p.push([.5+.42*Math.sin(t),.5+.3*Math.sin(t)*Math.cos(t)]);}return p;}
+function wave(){const p=[];for(let i=0;i<=24;i++){const t=i/24;p.push([.06+t*.88,.5+.3*Math.sin(t*Math.PI*2)]);}return p;}
 const SPELLS=[
 ["月刃","—","#7ef0d4",6,14,"proj",[[.05,.5],[.95,.5]]],
 ["霜棘","V","#7ec8ff",8,18,"proj",[[.08,.12],[.5,.9],[.92,.12]]],
 ["炎爆","○","#ff9d4d",12,30,"aoe",circ(.5,.5,.44,-Math.PI/2,Math.PI*1.5,26)],
-["雷鏈","ϟ","#c49aff",11,24,"chain",[[.62,.05],[.3,.45],[.55,.45],[.34,.95]]],
+["雷鏈","Z","#c49aff",11,24,"chain",[[.72,.06],[.28,.42],[.64,.42],[.26,.94]]],
 ["岩壁","∧","#ffb35e",9,0,"wall",[[.06,.9],[.5,.1],[.94,.9]]],
-["回春","♡","#7dff9a",14,0,"heal",heart()],
+["回春","U","#7dff9a",14,0,"heal",[[.14,.1],[.14,.66],[.3,.9],[.7,.9],[.86,.66],[.86,.1]]],
 ["光盾","M","#ffe27a",8,0,"buff",[[.06,.9],[.06,.12],[.5,.62],[.94,.12],[.94,.9]]],
 ["冰封","W","#aee6ff",13,16,"freeze",[[.05,.12],[.26,.9],[.5,.3],[.74,.9],[.95,.12]]],
 ["囚籠","□","#ffd76a",12,10,"cage",[[.12,.12],[.88,.12],[.88,.88],[.12,.88],[.12,.12]]],
-["虛渦","◎","#ff7ad9",15,34,"vortex",circ(.5,.5,.45,0,Math.PI*2,24).concat(circ(.5,.5,.2,0,Math.PI*2,16))],
+["虛渦","S","#ff7ad9",15,34,"vortex",[[.78,.12],[.45,.08],[.24,.28],[.42,.5],[.72,.68],[.62,.9],[.26,.88]]],
 ["幻影","△","#7ef0d4",10,20,"proj",[[.5,.08],[.92,.9],[.08,.9],[.5,.08]]],
-["星隕","☆","#ffd76a",16,40,"aoe",star()],
-["洪流","∞","#6ec8ff",13,28,"chain",inf()],
+["星隕","X","#ffd76a",16,40,"aoe",[[.12,.1],[.88,.9],[.5,.5],[.88,.1],[.12,.9]]],
+["洪流","～","#6ec8ff",13,28,"chain",wave()],
 ["鐵之真理","7","#d8dee8",9,22,"proj",[[.12,.12],[.88,.12],[.4,.92]]],
 ["霜劍","T","#aee6ff",9,21,"proj",[[.08,.14],[.92,.14],[.5,.14],[.5,.92]]],
-["黑曜","⋈","#b49aff",12,27,"proj",[[.06,.85],[.3,.15],[.5,.7],[.7,.15],[.94,.85]]],
-["赤滅","☀","#ff5a4d",17,46,"aoe",(()=>{const p=[];for(let i=0;i<=24;i++){const a=i/24*Math.PI*2,r=i%2?.3:.48;p.push([.5+r*Math.cos(a),.5+r*Math.sin(a)]);}return p;})()],
-["墜月","☾","#c9d6ff",13,30,"aoe",circ(.62,.5,.44,Math.PI*.62,Math.PI*1.38,18).concat(circ(.42,.5,.36,Math.PI*1.3,Math.PI*.7,14))],
-["歸墟","🌀","#c49aff",15,36,"vortex",spiral().reverse()],
-["天劫","W","#ffffff",0,70,"ult",circ(.5,.5,.46,0,Math.PI*2,24).concat([[.58,.18],[.36,.52],[.52,.52],[.4,.84]])]
+["黑曜","N","#b49aff",12,27,"proj",[[.12,.9],[.12,.1],[.88,.9],[.88,.1]]],
+["赤滅","＞","#ff5a4d",17,46,"aoe",[[.18,.12],[.85,.5],[.18,.88]]],
+["墜月","C","#c9d6ff",13,30,"aoe",circ(.55,.5,.42,-Math.PI*.32,-Math.PI*1.68,20)],
+["歸墟","Q","#c49aff",15,36,"vortex",circ(.46,.46,.36,-Math.PI/2,Math.PI*1.5,22).concat([[.72,.78],[.9,.94]])],
+["天劫","Y","#ffffff",0,70,"ult",[[.12,.1],[.5,.48],[.88,.1],[.5,.48],[.5,.92]]]
 ].map(s=>({name:s[0],sym:s[1],color:s[2],mp:s[3],dmg:s[4],kind:s[5],tpl:s[6],cd:0}));
 
 /* recognizer: resample + normalize + mean distance (allow reverse) */
@@ -210,6 +211,7 @@ function normalize(pts){let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
  const cx=(minx+maxx)/2,cy=(miny+maxy)/2;
  return pts.map(p=>[(p[0]-cx)/sx+.5,(p[1]-cy)/sy+.5]);}
 const TPL=SPELLS.map(s=>normalize(resample(s.tpl,32)));
+const TPLP=SPELLS.map(s=>normalize(resample(resample(s.tpl,64).slice(0,46),32))); // first ~72% of stroke
 function recognize(raw){
  if(raw.length<3)return null;
  let L=0;for(let i=1;i<raw.length;i++)L+=Math.hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]);
@@ -218,7 +220,12 @@ function recognize(raw){
  let best=null,bestD=1e9,second=1e9;
  TPL.forEach((t,i)=>{let d1=0,d2=0;for(let k=0;k<32;k++){d1+=Math.hypot(p[k][0]-t[k][0],p[k][1]-t[k][1]);d2+=Math.hypot(pr[k][0]-t[k][0],pr[k][1]-t[k][1]);}
   const d=Math.min(d1,d2)/32;if(d<bestD){second=bestD;bestD=d;best=i;}else if(d<second)second=d;});
- const acc=clamp(1-bestD/.78,0,1);
+ let acc=clamp(1-bestD/.78,0,1);
+ // partial strokes accepted: match against first ~72% of each template too
+ TPLP.forEach((t,i)=>{let d1=0,d2=0;
+  for(let k=0;k<32;k++){d1+=Math.hypot(p[k][0]-t[k][0],p[k][1]-t[k][1]);d2+=Math.hypot(pr[k][0]-t[k][0],pr[k][1]-t[k][1]);}
+  const d=Math.min(d1,d2)/32*.9;
+  if(d<bestD){bestD=d;best=i;acc=Math.max(acc,.5);}});
  return{idx:best,acc,dist:bestD,margin:second-bestD};
 }
 
@@ -756,7 +763,20 @@ function fadeGroup(g,k){g.traverse(o=>{if(o.material){o.material.transparent=tru
  if(o.material.userData.baseOp==null)o.material.userData.baseOp=o.material.opacity;
  o.material.opacity=o.material.userData.baseOp*k;}});}
 
+let AC=null;
+function spellSound(idx){
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  const freq=[880,620,180,1200,140,520,760,980,300,240,660,420,200,340,1040,110,90,160,70,60][idx];
+  const type=["sine","triangle","sawtooth","square","triangle","sine","sine","triangle","square","sawtooth","sine","sawtooth","sine","square","triangle","sawtooth","sawtooth","sine","sine","square"][idx];
+  const dur=[.35,.5,.8,.45,.6,.9,.7,.8,.55,1,.6,1.4,1,.5,.7,.8,1,1.6,1.5,1.8][idx];
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(40,freq*([2,16,18,19].includes(idx)?.35:1.8)),t+dur);
+  g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05);}catch(e){}}
 function castFX(idx,fromP){
+ spellSound(idx);
  if(!scene||!G)return;
  const s=SPELLS[idx];
  const srcW=fromP?playerWorld():enemyWorld(),tgtW=fromP?enemyWorld():playerWorld();
@@ -792,22 +812,24 @@ function castFX(idx,fromP){
   const blade=new THREE.Mesh(new THREE.TorusGeometry(.58,.1,10,28,4.3),gm(s.color,.95));
   const blade2=new THREE.Mesh(new THREE.TorusGeometry(.44,.05,8,24,4.3),gm("#ffffff",.9));
   g.add(blade,blade2);g.position.copy(src);scene.add(g);
-  fxList.push({g,t:0,life:ti+.25,update:(t,dt)=>{const k=Math.min(1,t/ti);
-   g.position.copy(src.clone().lerp(tgt,k));g.position.y+=Math.sin(k*Math.PI)*.5;
+  fxList.push({g,t:0,life:ti*1.7+.25,update:(t,dt)=>{const kk=Math.min(1,t/(ti*1.7));
+   const k=kk<.5?kk*2:2-kk*2; // flies out and returns
+   g.position.copy(src.clone().lerp(tgt,k));g.position.y+=Math.sin(kk*Math.PI)*.9;
+   g.position.x+=Math.sin(kk*Math.PI*2)*.7;
    blade.rotation.z+=dt*16;blade2.rotation.z+=dt*16;
    if(Math.random()<.8)particles3(g.position,s.color,2,.4,.06,.35,0,0);
-   if(t>ti)fadeGroup(g,1-(t-ti)/.25);}});
+   if(t>ti*1.7)fadeGroup(g,1-(t-ti*1.7)/.25);}});
   impact(()=>{particles3(tgt,s.color,26,2.6,.08,.7,2,1.6);});break;}
  case 1:{ // 霜棘 ice spikes from ground
   const g=new THREE.Group();const spikes=[];
   const circ=magicCircle(s.color,1.15);circ.rotation.x=-Math.PI/2;
   circ.position.set(tgtW.x,.05,tgtW.z);g.add(circ);
-  for(let i=0;i<9;i++){const a=i/9*Math.PI*2,r=i?rnd(.45,1.05):0;
-   const h=rnd(2,3.4);
+  for(let i=0;i<9;i++){const kk=i/8;
+   const h=rnd(1.6,3.2);
    const sp=new THREE.Mesh(new THREE.ConeGeometry(rnd(.3,.48),h,7),
     sm("#bfe9ff",.82,.12,.1,"#7ec8ff"));
-   sp.position.set(tgtW.x+Math.cos(a)*r,-h/2,tgtW.z+Math.sin(a)*r);
-   sp.rotation.z=rnd(-.22,.22);sp.userData={h,delay:i*.055};g.add(sp);spikes.push(sp);}
+   sp.position.set(lerp(srcW.x,tgtW.x,kk)+rnd(-.35,.35),-h/2,lerp(srcW.z,tgtW.z,kk)+rnd(-.3,.3));
+   sp.rotation.x=dirZ*-.3;sp.rotation.z=rnd(-.18,.18);sp.userData={h,delay:i*.09};g.add(sp);spikes.push(sp);}
   addFX(g,2.1,(t,dt)=>{circ.rotation.z+=dt*2;
    for(const sp of spikes){const k=clamp((t-ti+ .18-sp.userData.delay)/.22,0,1);
     sp.position.y=-sp.userData.h/2+k*sp.userData.h*.92;}
@@ -853,8 +875,7 @@ function castFX(idx,fromP){
   const g=new THREE.Group();const rocks=[];
   const wz=srcW.z+dirZ*1.35;
   for(let i=0;i<6;i++){const h=rnd(2.1,3.1);
-   const rock=new THREE.Mesh(new THREE.ConeGeometry(rnd(.42,.6),h,7),
-    sm("#7a6250",1,.95,0,"#3a2a1e"));
+   const rock=box(.5,h,.36,new THREE.MeshStandardMaterial({map:stoneTex(),roughness:.95,color:0xb99a78}),0,0,0);
    rock.position.set(srcW.x-1.15+i*.46,-h/2,wz+rnd(-.12,.12));
    rock.rotation.y=rnd(0,3);rock.userData={h,delay:i*.07};g.add(rock);rocks.push(rock);
    const slab=box(.44,h*.82,.3,new THREE.MeshStandardMaterial({map:stoneTex(),roughness:.95}),
@@ -928,15 +949,17 @@ function castFX(idx,fromP){
    bar.userData={delay:i*.04};g.add(bar);bars.push(bar);}
   const top=new THREE.Mesh(new THREE.TorusGeometry(1.05,.06,8,32),gm(s.color,.95));
   top.rotation.x=Math.PI/2;top.position.set(tgtW.x,3.4,tgtW.z);g.add(top);
+  const seal=textSprite("封","施法封印",s.color);
+  seal.scale.set(1.7,1.05,1);seal.position.set(tgtW.x,2,tgtW.z+(fromP?1.15:-1.15));g.add(seal);
   const life=fromP?Math.max(1.5,G.cage):2.2;
-  addFX(g,life+.4,(t,dt)=>{circ.rotation.z+=dt*2;
+  addFX(g,life+.4,(t,dt)=>{circ.rotation.z+=dt*2;seal.rotation.z=Math.sin(t*6)*.08;
    for(const b of bars){const up=clamp((t-ti+.15-b.userData.delay)/.32,0,1);
     const down=t>life?clamp((life+.4-t)/.4,0,1):1;
     b.position.y=-1.55+Math.min(up,down)*3.1;}
    top.position.y=3.4-(t>life?(t-life)*7:0);top.rotation.z+=dt;});
   break;}
- case 9: case 18:{ // 虛渦 / 歸墟 vortex / void implosion
-  const g=new THREE.Group();const void_ =idx===18;
+ case 9:{ // 虛渦 pink spiral vortex pulls
+  const g=new THREE.Group();const void_ =false;
   const core=new THREE.Mesh(new THREE.SphereGeometry(void_?.42:.3,20,16),
    void_?new THREE.MeshBasicMaterial({color:0x05030d}):gm(s.color,.9));
   core.position.set(tgtW.x,1.55,tgtW.z);g.add(core);
@@ -967,6 +990,29 @@ function castFX(idx,fromP){
   impact(()=>{if(void_)particles3(tgt,"#e6d4ff",36,3.4,.09,.8,1,2);
    spawnDebris(V3(tgtW.x,.3,tgtW.z),10,0x584656,1.1,3.4,.22);});
   break;}
+ case 18:{ // 歸墟 void implosion: rings collapse inward, erases magic, time stops
+  const g=new THREE.Group();
+  const core=new THREE.Mesh(new THREE.SphereGeometry(.5,24,18),new THREE.MeshBasicMaterial({color:0x020108}));
+  core.position.set(tgtW.x,1.8,tgtW.z);g.add(core);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.58,.05,8,44),gm("#e6d4ff",.95));
+  rim.position.copy(core.position);g.add(rim);
+  const rings=[];
+  for(let i=0;i<5;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6-i*.3,.035,8,48),gm(i%2?"#c49aff":"#ffffff",.8));
+   ring.position.copy(core.position);ring.rotation.x=Math.PI/2;ring.userData={r:2.6-i*.3,delay:i*.22};g.add(ring);rings.push(ring);}
+  const hand1=beamMesh(core.position,core.position.clone().add(V3(0,1.5,0)),"#ffffff",.035,.95);
+  const hand2=beamMesh(core.position,core.position.clone().add(V3(1.1,.4,0)),"#c49aff",.035,.95);
+  const clock=new THREE.Group();clock.add(hand1,hand2);clock.position.set(0,0,0);g.add(clock);
+  const circ=magicCircle("#c49aff",2);circ.rotation.x=-Math.PI/2;circ.position.set(tgtW.x,.05,tgtW.z);g.add(circ);
+  addFX(g,3.4,(t,dt)=>{const k=clamp((t-ti+.3)/.4,0,1);
+   core.scale.setScalar(.2+k*1.15);rim.scale.setScalar(.2+k*1.15);rim.rotation.z+=dt*4;
+   for(const r of rings){const kk=clamp((t-ti+.2-r.userData.delay)/1.15,0,1);
+    const sc=Math.max(.12,(1-kk))*r.userData.r/ (2.6);r.scale.setScalar(sc*2.2);r.rotation.z-=dt*2;}
+   clock.rotation.z-=dt*1.2;circ.rotation.z-=dt*1.1; // time runs backwards
+   if(Math.random()<.7)particles3(V3(tgtW.x+rnd(-2,2),rnd(.3,3.2),tgtW.z+rnd(-1,1)),"#c49aff",2,.3,.07,.5,0,0);
+   if(t>2.8)fadeGroup(g,1-(t-2.8)/.6);});
+  impact(()=>{particles3(tgt,"#ffffff",40,2.2,.09,.7,1,1.4);
+   spawnDebris(V3(tgtW.x,.3,tgtW.z),8,0x3a2a4a,.7,2.4,.2);});
+  break;}
  case 10:{ // 幻影 clones
   const g=new THREE.Group();const clones=[];
   const ch=fromP?G.pc:G.ec;
@@ -987,30 +1033,26 @@ function castFX(idx,fromP){
     addFX(bg,.4,(t)=>fadeGroup(bg,1-t/.4));}
    particles3(tgt,s.color,24,2.4,.08,.7,2,1.6);});
   break;}
- case 11:{ // 星隕 meteor from sky circle
+ case 11:{ // 星隕 meteor RAIN: many small meteors (vs 墜月 one huge moon)
   const g=new THREE.Group();
-  const sky=magicCircle(s.color,2.1);sky.rotation.x=-Math.PI/2;
-  sky.position.set(tgtW.x+1.2,7.1,tgtW.z-1);g.add(sky);
-  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.68,0),
-   sm("#5a4038",1,.9,0,"#ff7a2e"));
-  const flame=new THREE.Mesh(new THREE.ConeGeometry(.62,2.2,14),sm("#ff8a3e",.85,.5,0,"#ff6a2e"));
-  const meteor=new THREE.Group();meteor.add(rock,flame);
-  flame.position.y=1.15;meteor.rotation.z=.5;meteor.visible=false;g.add(meteor);
-  const light=new THREE.PointLight(0xffa63e,0,14);g.add(light);
-  const from=V3(tgtW.x+2.4,7.3,tgtW.z-1.6);
-  addFX(g,ti+.7,(t,dt)=>{sky.rotation.z+=dt*2.4;
-   const k=clamp((t-.18)/(ti-.05),0,1);
-   meteor.visible=k>0&&k<1;
-   meteor.position.copy(from.clone().lerp(V3(tgtW.x,.5,tgtW.z),k*k));
-   rock.rotation.x+=dt*7;rock.rotation.y+=dt*5;
-   light.position.copy(meteor.position);light.intensity=k>0&&k<1?2.6:0;
-   if(meteor.visible&&Math.random()<.6)particles3(meteor.position,"#ffb35e",3,.6,.11,.5,0,.4);
-   fadeGroup(sky,t<ti?1:1-(t-ti)/.6);});
-  impact(()=>{particles3(tgt,"#ffd76a",52,4.2,.12,1.1,3.5,3.2);
-   const eg=new THREE.Group();
-   const shell=new THREE.Mesh(new THREE.SphereGeometry(.6,24,18),gm("#ffd76a",.7));
-   shell.position.set(tgtW.x,.7,tgtW.z);eg.add(shell);
-   addFX(eg,.8,(t)=>{shell.scale.set(1+t*6,.55+t*2.4,1+t*6);fadeGroup(eg,1-t/.8);});});
+  const sky=magicCircle(s.color,2.6);sky.rotation.x=-Math.PI/2;
+  sky.position.set(tgtW.x,7.3,tgtW.z);g.add(sky);
+  const mets=[];
+  for(let i=0;i<13;i++){const m=new THREE.Group();
+   const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(.16,.3),0),sm("#5a4038",1,.9,0,"#ff7a2e"));
+   const flame=new THREE.Mesh(new THREE.ConeGeometry(.2,.85,10),sm("#ff8a3e",.85,.5,0,"#ff6a2e"));
+   flame.position.y=.5;m.add(rock,flame);m.rotation.z=.45;m.visible=false;
+   m.userData={tx:tgtW.x+rnd(-1.9,1.9),tz:tgtW.z+rnd(-1.3,1.3),delay:.12+i*.13};
+   g.add(m);mets.push(m);}
+  addFX(g,ti+1.6,(t,dt)=>{sky.rotation.z+=dt*2.4;
+   for(const m of mets){const k=clamp((t-m.userData.delay)/.62,0,1);
+    m.visible=k>0&&k<1;
+    m.position.set(lerp(m.userData.tx+1.7,m.userData.tx,k*k),lerp(7.3,.35,k*k),lerp(m.userData.tz-1.1,m.userData.tz,k*k));
+    if(m.visible&&Math.random()<.5)particles3(m.position,"#ffb35e",2,.4,.09,.45,0,.3);
+    if(k>=1&&!m.userData.hit){m.userData.hit=true;
+     particles3(V3(m.userData.tx,.45,m.userData.tz),"#ffd76a",14,2.4,.1,.7,3,2.4);
+     spawnDebris(V3(m.userData.tx,.25,m.userData.tz),4,0x6a4a3a,.6,2.8,.18);}}
+   fadeGroup(sky,t<ti+.9?1:1-(t-ti-.9)/.7);});
   break;}
  case 12:{ // 洪流 water wave
   const g=new THREE.Group();
@@ -1027,53 +1069,61 @@ function castFX(idx,fromP){
    if(t>ti)fadeGroup(g,1-(t-ti)/.45);}});
   impact(()=>particles3(V3(tgtW.x,1,tgtW.z),"#cfeeff",44,3.2,.1,.95,4.5,3));
   break;}
- case 13:{ // 鐵之真理 metal blade fan
-  const g=new THREE.Group();const blades=[];
-  for(let i=0;i<7;i++){const bl=new THREE.Mesh(new THREE.ConeGeometry(.13,1.05,4),
-    sm("#d8dee8",1,.22,.9,"#8a97a8"));
-   bl.scale.z=.28;bl.userData={off:(i-3)*.34,delay:i*.055};
-   g.add(bl);blades.push(bl);}
-  addFX(g,ti+.5,(t,dt)=>{for(const bl of blades){
-    const k=clamp((t-bl.userData.delay)/ti,0,1);
-    const p=src.clone().lerp(tgt,k);
-    p.x+=Math.sin(k*Math.PI)*bl.userData.off*2.2;
-    p.y+=Math.sin(k*Math.PI)*(.4+Math.abs(bl.userData.off));
-    bl.position.copy(p);
-    bl.rotation.x=fromP?-Math.PI/2.25:Math.PI/2.25;
-    bl.rotation.y=bl.userData.off;
-    if(k>0&&k<1&&Math.random()<.5)particles3(p,"#e8eef8",1,.25,.05,.3,0,0);}
-   if(t>ti+.15)fadeGroup(g,1-(t-ti-.15)/.35);});
-  impact(()=>particles3(tgt,"#ffffff",28,2.8,.07,.6,3,1.8));
+ case 13:{ // 鐵之真理 iron chains erupt and bind, then blades strike
+  const g=new THREE.Group();const chains=[],blades=[];
+  for(let c=0;c<4;c++){const a=c/4*Math.PI*2+.4;
+   const base=V3(tgtW.x+Math.cos(a)*1.5,0,tgtW.z+Math.sin(a)*1.5);
+   const top=V3(tgtW.x,1.7,tgtW.z);
+   for(let i=0;i<9;i++){const link=new THREE.Mesh(new THREE.TorusGeometry(.11,.032,6,12),
+     sm("#c8d2e0",1,.3,.95,"#6a7688"));
+    const p=base.clone().lerp(top,i/8);link.position.copy(p);
+    link.rotation.set(i*1.2,a,i*.7);link.visible=false;
+    link.userData={delay:c*.09+i*.045};g.add(link);chains.push(link);}}
+  for(let i=0;i<5;i++){const bl=new THREE.Mesh(new THREE.ConeGeometry(.12,.95,4),
+    sm("#e8eef8",1,.2,.95,"#aab6c8"));
+   bl.scale.z=.28;bl.visible=false;bl.userData={off:(i-2)*.4,delay:.85+i*.13};g.add(bl);blades.push(bl);}
+  const circ=magicCircle("#d8dee8",1.5);circ.rotation.x=-Math.PI/2;
+  circ.position.set(tgtW.x,.05,tgtW.z);g.add(circ);
+  addFX(g,2.8,(t,dt)=>{circ.rotation.z+=dt*1.4;
+   for(const l of chains)l.visible=t>l.userData.delay;
+   for(const bl of blades){const k=clamp((t-bl.userData.delay)/.42,0,1);
+    bl.visible=k>0&&k<1;
+    const from=V3(srcW.x+bl.userData.off*2.4,3.1,srcW.z);
+    bl.position.copy(from.lerp(tgt,k*k));
+    bl.rotation.x=fromP?-2.1:2.1;bl.rotation.y=bl.userData.off;}
+   if(t>2.3)fadeGroup(g,1-(t-2.3)/.5);});
+  impact(()=>particles3(tgt,"#ffffff",26,2.6,.07,.6,3,1.8));
   break;}
- case 14:{ // 霜劍 giant ice sword drop
-  const g=new THREE.Group();const sword=new THREE.Group();
-  const blade=new THREE.Mesh(new THREE.ConeGeometry(.34,3.4,4),
-   sm("#cfeeff",.88,.08,.05,"#7ec8ff"));
-  blade.scale.z=.3;blade.rotation.x=Math.PI;blade.position.y=1.7;sword.add(blade);
-  const guard=box(1.25,.16,.24,sm("#8fb7d8",1,.3,.6,"#5ec8ff"),0,3.45,0);sword.add(guard);
-  const grip=cyl(.07,.07,.7,sm("#2e4a6a",1,.7,0),0,3.85,0,10);sword.add(grip);
-  const pommel=new THREE.Mesh(new THREE.OctahedronGeometry(.17),gm(s.color,.95));
-  pommel.position.y=4.3;sword.add(pommel);
-  sword.position.set(tgtW.x,6.6,tgtW.z);sword.visible=false;g.add(sword);
-  const sky=magicCircle(s.color,1.5);sky.rotation.x=-Math.PI/2;
-  sky.position.set(tgtW.x,7.2,tgtW.z);g.add(sky);
-  addFX(g,ti+1.3,(t,dt)=>{sky.rotation.z+=dt*3;
-   const k=clamp((t-.15)/(ti-.05),0,1);
-   sword.visible=k>0;
-   sword.position.y=lerp(6.6,-.4,k*k);
-   if(k>=1&&t<ti+.9)sword.position.y=-.4+Math.sin((t-ti)*22)*.02;
-   fadeGroup(sky,t<ti?1:1-(t-ti)/.5);
-   if(t>ti+.85)fadeGroup(sword,1-(t-ti-.85)/.45);});
-  impact(()=>{particles3(V3(tgtW.x,.6,tgtW.z),"#dff4ff",42,3.4,.09,.95,4,2.8);
-   spawnDebris(V3(tgtW.x,.3,tgtW.z),12,0xaee6ff,1,3.6,.2);});
+ case 14:{ // 霜劍 five ice swords orbit caster, then pierce one by one
+  const g=new THREE.Group();const swords=[];
+  for(let i=0;i<5;i++){const sw=new THREE.Group();
+   const blade=new THREE.Mesh(new THREE.ConeGeometry(.15,1.35,4),sm("#cfeeff",.92,.08,.05,"#7ec8ff"));
+   blade.scale.z=.3;blade.position.y=.68;sw.add(blade);
+   sw.add(box(.5,.08,.12,sm("#8fb7d8",1,.3,.6,"#5ec8ff"),0,0,0));
+   const grip=cyl(.035,.035,.34,sm("#2e4a6a",1,.7,0),0,-.2,0,8);sw.add(grip);
+   sw.userData={i};g.add(sw);swords.push(sw);}
+  const circ=magicCircle(s.color,1.35);circ.rotation.x=-Math.PI/2;g.add(circ);
+  addFX(g,2.6,(t,dt)=>{const cx=fromP?playerWorld().x:srcW.x,cz=fromP?playerWorld().z:srcW.z;
+   circ.position.set(cx,.06,cz);circ.rotation.z+=dt*2.6;
+   swords.forEach((sw,i)=>{const launch=.8+i*.17;
+    if(t<launch){const a=t*4.2+i/5*Math.PI*2;
+     sw.position.set(cx+Math.cos(a)*1.25,1.65+Math.sin(t*5+i)*.16,cz+Math.sin(a)*1.25);
+     sw.rotation.set(.5,0,-a);}
+    else{const k=clamp((t-launch)/.34,0,1);
+     const from=V3(cx,2.1,cz);
+     sw.position.copy(from.lerp(tgt,k*k));
+     sw.rotation.set(fromP?-2.2:2.2,0,0);
+     if(k>0&&k<1)particles3(sw.position,"#cfeeff",1,.25,.06,.35,0,0);}});
+   if(t>2.1)fadeGroup(g,1-(t-2.1)/.5);});
+  impact(()=>particles3(tgt,"#dff4ff",34,3,.08,.85,3.5,2.4));
   break;}
  case 15:{ // 黑曜 obsidian spikes
   const g=new THREE.Group();const spikes=[];
   for(let i=0;i<8;i++){const k=i/7,h=rnd(1.4,2.9);
-   const sp=new THREE.Mesh(new THREE.ConeGeometry(rnd(.24,.4),h,6),
-    sm("#17121f",1,.32,.35,"#7a3fd1"));
+   const sp=new THREE.Mesh(new THREE.CylinderGeometry(.15,.46,h,7),
+    sm("#17121f",1,.32,.35,"#a04dff"));
    sp.position.set(lerp(srcW.x,tgtW.x,k)+rnd(-.35,.35),-h/2,lerp(srcW.z,tgtW.z,k)+rnd(-.3,.3));
-   sp.rotation.x=dirZ*-.38;sp.userData={h,delay:k*ti*.8};g.add(sp);spikes.push(sp);}
+   sp.rotation.x=dirZ*-.12;sp.userData={h,delay:k*ti*.8};g.add(sp);spikes.push(sp);}
   addFX(g,2,(t)=>{for(const sp of spikes){
     const up=clamp((t-sp.userData.delay)/.24,0,1);
     const down=t>1.55?clamp((2-t)/.45,0,1):1;
@@ -1082,9 +1132,13 @@ function castFX(idx,fromP){
   break;}
  case 16:{ // 赤滅 red beam
   const g=new THREE.Group();let beam=null,core=null;
+  const charge=new THREE.Mesh(new THREE.SphereGeometry(.3,20,16),gm("#ff5a4d",.9));
+  charge.position.copy(src);g.add(charge);
   const light=new THREE.PointLight(0xff5a4d,0,14);light.position.copy(tgt);g.add(light);
   addFX(g,1.55,(t,dt)=>{
-   const on=t>.18&&t<1.3;
+   const on=t>.34&&t<1.3;
+   charge.visible=t<=.34;charge.scale.setScalar(.4+t*3.4);
+   if(t<=.34&&Math.random()<.8)particles3(src,"#ff9d7a",3,1.6,.09,.4,0,0);
    if(on&&!beam){beam=beamMesh(src,tgt,"#ff3b30",.52,.7);
     core=beamMesh(src,tgt,"#ffffff",.2,.95);g.add(beam,core);}
    if(beam){beam.visible=on;core.visible=on;
@@ -1352,8 +1406,15 @@ function castSpell(idx,acc){
  if(big){G.slowmo=1.4;G.zoom=.9;G.shake=Math.max(G.shake,.55);}else G.shake=Math.max(G.shake,.16);
  const fire=(tx,ty,d,delay)=>G.projs.push({x:G.px+.06,y:G.py-.3,tx,ty,dmg:d,color:s.color,from:"p",delay:(delay||0)+(big?1.15:0),sp:.58,r:9,kind:s.kind,power:s.dmg*power,spell:s.name,fx:idx});
  switch(s.kind){
-  case "proj":fire(ex,ey,dmg);break;
-  case "aoe":fire(ex,ey,dmg);burst(ex,ey,s.color,26,.4);break;
+  case "proj":
+   if(idx===0){fire(ex,ey,Math.round(dmg*.65));fire(ex,ey,Math.round(dmg*.65),.55);} // boomerang returns
+   else if(idx===14){for(let i=0;i<5;i++)fire(ex,ey,Math.round(dmg/3),.75+i*.16);} // orbiting swords pierce in turn
+   else if(idx===15){for(let i=0;i<4;i++)fire(ex,ey,Math.round(dmg/3),i*.18);} // eruption pillars in sequence
+   else fire(ex,ey,dmg);break;
+  case "aoe":
+   if(idx===11){for(let i=0;i<8;i++)fire(ex+rnd(-.09,.09),ey+rnd(-.06,.06),Math.round(dmg/4),i*.14);} // meteor rain
+   else fire(ex,ey,dmg);
+   burst(ex,ey,s.color,26,.4);break;
   case "chain":fire(ex,ey,Math.round(dmg*.6));fire(ex,ey,Math.round(dmg*.6),.22);break;
   case "vortex":for(let i=0;i<4;i++)fire(ex+rnd(-.05,.05),ey+rnd(-.04,.04),Math.round(dmg/3),i*.16);break;
   case "ult":for(let i=0;i<7;i++)fire(ex+rnd(-.08,.08),ey+rnd(-.06,.06),Math.round(dmg/5),i*.13);G.shake=.5;break;
@@ -1364,6 +1425,13 @@ function castSpell(idx,acc){
   case "cage":G.cage=2.2*power;fire(ex,ey,dmg);break;
  }
  if(idx===10)G.decoy=3.2;
+ if(idx===1){G.eTimer+=1.3;floatTxt(ex,ey-.12,"霜棘遲緩","#7ec8ff");}
+ if(idx===8){G.eTele=0;G.eTimer=Math.max(G.eTimer,3);floatTxt(ex,ey-.12,"封印！不能施法","#ffd76a");}
+ if(idx===13){G.eTele=0;G.eTimer+=1.7;floatTxt(ex,ey-.12,"鐵鏈束縛","#d8dee8");}
+ if(idx===9){G.ex=clamp(G.ex-.05,.3,.75);floatTxt(ex,ey-.12,"虛渦拉扯","#ff7ad9");}
+ if(idx===18){const n=G.projs.filter(p=>p.from==="e").length;
+  G.projs=G.projs.filter(p=>p.from!=="e");G.eTele=0;G.eTimer+=2.4;
+  floatTxt(ex,ey-.12,n?("歸墟吞噬魔法×"+n):"歸墟・時間停滯","#c49aff");}
  castFX(idx,true);
  if(practiceIdx===idx){practiceIdx=-1;$("practice").style.display="none";document.querySelectorAll(".rune").forEach(e=>e.classList.remove("practice"));}
 }
