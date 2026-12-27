@@ -75,7 +75,7 @@ button.on{background:#e8a13c;color:#fff;border-color:#c97f22}
 #loading{position:absolute;inset:0;z-index:20;background:linear-gradient(180deg,#8ec9e8,#cdeef5 55%,#f7e8c3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .6s}
 #loading h1{margin:0;font-size:42px;letter-spacing:8px;color:#7a4a21}
 #loading p{margin:0;color:#5d7268;letter-spacing:2px;font-size:14px}
-@media(max-width:640px){#hud h1{font-size:16px}#hud{padding:7px 11px;max-width:calc(100vw - 128px)}#hud .row{font-size:11.5px;gap:7px}#btns button{font-size:13.5px;padding:8px 8px;letter-spacing:1px}#updateBtn{font-size:13px;padding:8px 11px}#updatedPill{font-size:11px;top:calc(152px + env(safe-area-inset-top))}}
+@media(max-width:640px){#hud{top:calc(8px + env(safe-area-inset-top));left:8px;padding:6px 11px;max-width:calc(100vw - 122px)}#hud h1{font-size:14.5px;letter-spacing:.5px}#hud .row{font-size:11.5px;gap:7px}#updateBtn{top:calc(8px + env(safe-area-inset-top));right:8px;font-size:12.5px;padding:7px 10px}#btns{width:calc(100vw - 14px);max-width:520px;justify-content:space-between;padding:4px;bottom:calc(8px + env(safe-area-inset-bottom))}#btns button{flex:1;padding:9px 1px;font-size:13px;letter-spacing:0}#tip{font-size:11px;bottom:calc(62px + env(safe-area-inset-bottom));max-width:94vw;padding:5px 10px}#toast{bottom:calc(104px + env(safe-area-inset-bottom));font-size:13px}#updatedPill{font-size:11px;top:calc(56px + env(safe-area-inset-top))}}
 </style>
 </head>
 <body>
@@ -5388,19 +5388,18 @@ function updateHouseCount(){
 updateHouseCount();
 
 /* ============ people & animals ============ */
-function nameSprite(text,sub){
-  const c=document.createElement('canvas'); c.width=512; c.height=sub?150:104;
+function nameSprite(text){
+  const c=document.createElement('canvas'); c.width=384; c.height=88;
   const x=c.getContext('2d');
-  x.fillStyle='rgba(43,36,64,0.88)';
-  const r=34; x.beginPath(); x.roundRect(56,8,400,c.height-16,r); x.fill();
-  x.strokeStyle='#c99a55'; x.lineWidth=4; x.stroke();
-  x.fillStyle='#f6e7c1'; x.textAlign='center';
-  x.font='800 46px "Shippori Mincho","Noto Serif TC",serif';
-  x.fillText(text,256,sub?66:70);
-  if(sub){ x.font='500 32px "Shippori Mincho","Noto Serif TC",serif'; x.fillStyle='#cfc4a8'; x.fillText(sub,256,116); }
+  x.fillStyle='rgba(43,36,64,0.82)';
+  x.beginPath(); x.roundRect(10,10,364,68,34); x.fill();
+  x.strokeStyle='rgba(201,154,85,0.9)'; x.lineWidth=3; x.stroke();
+  x.fillStyle='#f6e7c1'; x.textAlign='center'; x.textBaseline='middle';
+  x.font='800 40px "Shippori Mincho","Noto Serif TC",serif';
+  x.fillText(text,192,46);
   const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
-  sp.scale.set(11,11*c.height/512,1); sp.renderOrder=5;
+  sp.scale.set(3.1,0.71,1); sp.renderOrder=5;
   return sp;
 }
 /* ---- realistic humanoid: true proportions (~7 heads), sculpted face, strand hair ---- */
@@ -5687,7 +5686,9 @@ function poseWalk(p,t,amt=1){
   u.legL.rotation.x=s; u.legR.rotation.x=-s;
   u.kneeL.rotation.x=(0.18+0.62*Math.max(0,Math.sin(ph-1.9)))*amt;
   u.kneeR.rotation.x=(0.18+0.62*Math.max(0,Math.sin(ph+Math.PI-1.9)))*amt;
-  u.armL.rotation.x=-s*0.75; u.armR.rotation.x=s*0.75;
+  u.armL.rotation.set(-s*0.75,0,-0.09); u.armR.rotation.set(s*0.75,0,0.09);
+  u.legL.rotation.z=0; u.legR.rotation.z=0; u.legL.rotation.y=0; u.legR.rotation.y=0;
+  u.legL.position.y=HIP_Y; u.legR.position.y=HIP_Y;
   u.elbowL.rotation.x=-0.35-Math.max(0,-s)*0.5; u.elbowR.rotation.x=-0.35-Math.max(0,s)*0.5;
   u.body.position.y=HIP_Y+Math.abs(Math.cos(ph))*0.07*amt-0.03;
   u.body.rotation.x=0.06*amt; u.body.rotation.y=Math.sin(ph)*0.07*amt;
@@ -5701,7 +5702,9 @@ function poseIdle(p,t){
   const u=p.userData;
   u.legL.rotation.x*=0.85; u.legR.rotation.x*=0.85;
   u.kneeL.rotation.x*=0.85; u.kneeR.rotation.x*=0.85;
-  u.armL.rotation.x=Math.sin(t*1.5)*0.07; u.armR.rotation.x=-Math.sin(t*1.5)*0.07;
+  u.armL.rotation.set(Math.sin(t*1.5)*0.07,0,-0.09); u.armR.rotation.set(-Math.sin(t*1.5)*0.07,0,0.09);
+  u.legL.rotation.set(u.legL.rotation.x*0.85,0,0); u.legR.rotation.set(u.legR.rotation.x*0.85,0,0);
+  u.legL.position.y=HIP_Y; u.legR.position.y=HIP_Y;
   u.elbowL.rotation.x=-0.22+Math.sin(t*1.5)*0.05;
   u.elbowR.rotation.x=-0.22-Math.sin(t*1.5)*0.05;
   u.body.position.y=HIP_Y+Math.sin(t*1.7)*0.025;
@@ -5713,10 +5716,10 @@ function poseIdle(p,t){
 function poseChop(p,t){
   if(p===mayor&&mayorGLB){ mayorAnimState='chop'; return; }
   const u=p.userData,a=Math.sin(t*4.4);
-  u.armR.rotation.x=-2.15+a*1.05; u.armL.rotation.x=-1.85+a*0.9;
+  u.armR.rotation.set(-2.15+a*1.05,0,0.09); u.armL.rotation.set(-1.85+a*0.9,0,-0.09); u.body.rotation.z=0;
   u.elbowR.rotation.x=-0.5+a*0.35; u.elbowL.rotation.x=-0.6+a*0.3;
   u.body.rotation.x=0.26+a*0.18; u.body.position.y=HIP_Y-0.06;
-  u.legL.rotation.x=0.28; u.legR.rotation.x=-0.22;
+  u.legL.rotation.set(0.28,0,0); u.legR.rotation.set(-0.22,0,0); u.legL.position.y=HIP_Y; u.legR.position.y=HIP_Y;
   u.kneeL.rotation.x=0.3; u.kneeR.rotation.x=0.18;
   u.head.rotation.x=0.18+a*0.08;
   if(u.hair) u.hair.rotation.x=0.14+a*0.1;
@@ -5724,12 +5727,17 @@ function poseChop(p,t){
 function poseSit(p,t){
   if(p===mayor&&mayorGLB){ mayorAnimState='sit'; return; }
   const u=p.userData;
-  u.legL.rotation.x=-1.42; u.legR.rotation.x=-1.38;
-  u.kneeL.rotation.x=1.38; u.kneeR.rotation.x=1.44;
-  u.body.position.y=HIP_Y-1.62; u.body.rotation.x=0.10+Math.sin(t*1.2)*0.02;
-  u.armL.rotation.x=-0.55+Math.sin(t*1.3)*0.06; u.armR.rotation.x=-0.55-Math.sin(t*1.3)*0.06;
-  u.elbowL.rotation.x=-0.5; u.elbowR.rotation.x=-0.5;
-  u.head.rotation.y=Math.sin(t*0.3)*0.2;
+  /* sitting on the ground by the fire: butt down, legs folded under the
+     leaf skirt, one hand braced on the ground, other resting in her lap */
+  u.legL.position.y=HIP_Y-2.16; u.legR.position.y=HIP_Y-2.16;
+  u.legL.rotation.set(-1.34,0.18,-0.38); u.legR.rotation.set(-1.24,-0.22,0.46);
+  u.kneeL.rotation.x=2.42; u.kneeR.rotation.x=2.50;
+  u.body.position.y=HIP_Y-2.16; u.body.rotation.set(0.08+Math.sin(t*1.2)*0.018,0.06,0.035);
+  u.armL.rotation.set(-0.16+Math.sin(t*1.3)*0.02,0,-0.42);  /* braced beside her */
+  u.elbowL.rotation.x=-0.14;
+  u.armR.rotation.set(-0.44-Math.sin(t*1.3)*0.02,0,0.18);   /* relaxed toward lap */
+  u.elbowR.rotation.x=-0.78;
+  u.head.rotation.x=0.07; u.head.rotation.y=Math.sin(t*0.3)*0.2;
   if(u.hair) u.hair.rotation.x=0.06;
 }
 function poseBend(p,t){
@@ -5737,9 +5745,9 @@ function poseBend(p,t){
   const u=p.userData;
   u.body.rotation.x=0.58+Math.sin(t*2.4)*0.20;
   u.body.position.y=HIP_Y-0.12;
-  u.armL.rotation.x=-0.95; u.armR.rotation.x=-0.95+Math.sin(t*2.4)*0.35;
+  u.armL.rotation.set(-0.95,0,-0.09); u.armR.rotation.set(-0.95+Math.sin(t*2.4)*0.35,0,0.09); u.body.rotation.z=0;
   u.elbowL.rotation.x=-0.25; u.elbowR.rotation.x=-0.3;
-  u.legL.rotation.x=0.12; u.legR.rotation.x=-0.08;
+  u.legL.rotation.set(0.12,0,0); u.legR.rotation.set(-0.08,0,0); u.legL.position.y=HIP_Y; u.legR.position.y=HIP_Y;
   u.kneeL.rotation.x=0.22; u.kneeR.rotation.x=0.15;
   u.head.rotation.x=-0.25;
   if(u.hair) u.hair.rotation.x=0.30+Math.sin(t*2.4)*0.06;
@@ -5888,7 +5896,8 @@ function updateMayorGLB(dt,t){
       boneRot('LeftLeg',1.35,0,0); boneRot('RightLeg',1.35,0,0);
       boneRot('Spine',0.10+Math.sin(t*1.2)*0.02,0,0);
       boneRot('Head',0,Math.sin(t*0.3)*0.25,0);
-      boneRot('LeftArm',-0.35,0,0.1); boneRot('RightArm',-0.35,0,-0.1);
+      boneRot('LeftArm',-0.16,0,0.42); boneRot('RightArm',-0.44,0,-0.18);
+      boneRot('LeftForeArm',-0.14,0,0); boneRot('RightForeArm',-0.78,0,0);
     }else if(st==='chop'){
       const a=Math.sin(t*4.4);
       boneRot('Spine',0.32+a*0.20,0,0); boneRot('Spine01',0.18+a*0.12,0,0);
@@ -5913,8 +5922,8 @@ function updateMayorGLB(dt,t){
   if(hair){ hair.rotation.x=st==='walk'?Math.sin(t*6.4)*0.035:Math.sin(t*1.1)*0.015;
             hair.rotation.z=st==='walk'?Math.sin(t*6.4)*0.03:0; }
 }
-const mayorTag=nameSprite('鎮長姐姐','Muse鎮');
-mayorTag.scale.set(13,3.8,1); mayorTag.position.y=6.55; mayor.add(mayorTag);
+const mayorTag=nameSprite('鎮長姐姐');
+mayorTag.position.y=3.24; mayor.userData.body.add(mayorTag); /* small strip above head, follows sit/stand */
 scene.add(mayor);
 /* axe + carried log props */
 const axe=new THREE.Group();
@@ -6071,7 +6080,7 @@ function bubbleSprite(){
   const c=document.createElement('canvas'); c.width=512; c.height=150;
   const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
-  sp.scale.set(15,4.4,1); sp.renderOrder=6; sp.visible=false;
+  sp.scale.set(8.6,2.5,1); sp.renderOrder=6; sp.visible=false;
   sp.userData.setText=text=>{
     const x=c.getContext('2d'); x.clearRect(0,0,512,150);
     x.fillStyle='rgba(255,252,244,0.96)';
@@ -6086,7 +6095,7 @@ function bubbleSprite(){
   };
   return sp;
 }
-const mayorBubble=bubbleSprite(); mayorBubble.position.y=9.4; mayor.add(mayorBubble);
+const mayorBubble=bubbleSprite(); mayorBubble.position.y=7.15; mayor.add(mayorBubble);
 const MAYOR_LINES=['今天也要活下去！','神啊，你看著吧。','營火、烤魚、椰子汁。','這座島會變成一座鎮的。','先蓋房子，再談夢想。','野豬不要再偷吃了！','海風好舒服。','鎮民們，快來吧。'];
 let bubbleTimer=3,bubbleIdx=0;
 function updateBubbles(dt,night){
@@ -6111,9 +6120,9 @@ function updateBubbles(dt,night){
   }
 }
 for(const a of folk){
-  const tag=nameSprite('鎮民'); tag.scale.set(6.4,1.3,1); tag.position.y=5.9;
+  const tag=nameSprite('鎮民'); tag.scale.set(2.3,0.53,1); tag.position.y=5.95;
   a.person.add(tag);
-  a.bubble=bubbleSprite(); a.bubble.scale.set(11,3.2,1); a.bubble.position.y=8.6;
+  a.bubble=bubbleSprite(); a.bubble.scale.set(7.2,2.1,1); a.bubble.position.y=6.95;
   a.person.add(a.bubble); a.bubbleT=4+Math.random()*18;
 }
 
