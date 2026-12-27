@@ -44,12 +44,12 @@ button{font-family:inherit;background:#232c58;color:#f3ead8;border:1px solid #5a
 #hpFill{background:linear-gradient(90deg,#ff7a4d,#ff3b30)}#mpFill{background:linear-gradient(90deg,#5ec8ff,#2e7bff)}#rsFill{background:linear-gradient(90deg,#ffe27a,#ff9d2e)}
 .barRow .val{width:38px;font-size:17px}
 #pauseBtn{position:absolute;top:calc(72px + env(safe-area-inset-top));right:16px;width:44px;height:44px;font-size:17px;pointer-events:auto;background:#0006;border-color:#ffffff55}
-#castFrame{position:absolute;left:5%;right:5%;top:17%;height:48%;border:1px solid #ffffff2e;pointer-events:none}
+#castFrame{position:absolute;left:2%;right:2%;top:13%;height:59%;border:1px solid #ffffff2e;pointer-events:none}
 #castFrame:before,#castFrame:after{content:"";position:absolute;width:22px;height:22px;border:2px solid #ffffffaa}
 #castFrame:before{left:-2px;top:-2px;border-right:none;border-bottom:none}
 #castFrame:after{right:-2px;bottom:-2px;border-left:none;border-top:none}
-#castHint{position:absolute;left:0;right:0;top:66%;text-align:center;color:#ffffffcc;font-size:13px;letter-spacing:2px;text-shadow:0 1px 6px #000}
-#msg{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:21px;letter-spacing:3px;color:#ffe9b0;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .25s}
+#castHint{position:absolute;left:0;right:0;top:73%;text-align:center;color:#ffffffdd;font-size:16px;font-weight:700;letter-spacing:2px;text-shadow:0 1px 6px #000}
+#msg{position:absolute;left:0;right:0;top:19%;text-align:center;font-size:36px;font-weight:900;letter-spacing:3px;color:#ffe9b0;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .25s}
 #joy{display:none;position:absolute;left:22px;bottom:196px;width:118px;height:118px;border:2px solid #ffffff55;border-radius:50%;background:#ffffff10;pointer-events:auto}
 #joyKnob{position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:#ffffff55}
 .actBtn{position:absolute;right:16px;width:106px;height:106px;border-radius:50%;background:#0a0f28aa;border:2px solid #c9a44e;font-size:19px;letter-spacing:3px;pointer-events:auto;color:#f6e7c1}
@@ -57,13 +57,13 @@ button{font-family:inherit;background:#232c58;color:#f3ead8;border:1px solid #5a
 .actBtn:active,.actBtn.down{background:#c9a44e;color:#201503}
 #book{position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:6px 6px 4px;pointer-events:auto;background:linear-gradient(180deg,transparent,#060818d9 32%)}
 .rune{text-align:center;padding:3px 0 2px;border-radius:8px;cursor:pointer}
-.rune .sym{font-size:22px;line-height:1.1;text-shadow:0 0 9px currentColor}
-.rune .rn{font-size:10.5px;color:#e8e2d2;white-space:nowrap}
+.rune .sym{font-size:31px;line-height:1.1;text-shadow:0 0 9px currentColor}
+.rune .rn{font-size:12.5px;font-weight:700;color:#e8e2d2;white-space:nowrap}
 .rune.practice{background:#ffd76a33;outline:1px solid #ffd76a}
 .rune.noMp{opacity:.35}
 #practice{position:absolute;left:50%;transform:translateX(-50%);bottom:196px;background:#0a0f28d9;border:1px solid #c9a44e;border-radius:14px;padding:8px 18px;text-align:center;display:none;pointer-events:none}
-#practice .big{font-size:44px;line-height:1.1}
-#practice .pn{font-size:14px;color:#ffe9b0}
+#practice .big{font-size:76px;line-height:1.1}
+#practice .pn{font-size:18px;color:#ffe9b0}
 /* END */
 #end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#060a24b8;text-align:center;padding:20px}
 #end.on{display:flex}
@@ -83,12 +83,12 @@ button{font-family:inherit;background:#232c58;color:#f3ead8;border:1px solid #5a
 
 <div id="home" class="screen on">
   <h1>JJ 魔法對決</h1><div class="sub">畫 符 施 法 ・ 大 教 堂 決 鬥</div>
-  <div id="ver">v1.2.1</div>
+  <div id="ver">v1.2.2</div>
   <div id="selInfo"></div>
   <div id="roster"></div>
   <div id="stageRow"><button id="stPrev">‹</button><span id="stageTxt"></span><button id="stNext">›</button></div>
   <button id="startBtn">進 入 決 鬥</button>
-  <div class="howto">在畫面中央框框裡用手指畫出符文施法，畫得越像威力越強。<br>不用移動，角色會自動走位閃招，你只要一根手指畫符；畫符時時間變慢。下面左右滑就能閃開，右邊大按鈕護障偶爾點一下。<br>大魔法會打碎石柱、玻璃、火盆，落石也會砸到人，小心！</div>
+  <div class="howto">在畫面大範圍畫符文施法，畫出框外也沒關係，畫得越像威力越強。<br>不用移動，角色會自動走位閃招，你只要一根手指畫符；畫符時時間變慢。下面左右滑就能閃開，右邊大按鈕護障偶爾點一下。<br>大魔法會打碎石柱、玻璃、火盆，落石也會砸到人，小心！</div>
 </div>
 
 <div id="hud">
@@ -100,7 +100,7 @@ button{font-family:inherit;background:#232c58;color:#f3ead8;border:1px solid #5a
     <div class="barRow"><span class="lb">共鳴</span><div class="barBg"><div class="barFill" id="rsFill"></div></div><span class="val" id="rsVal">0</span></div>
   </div>
   <button id="pauseBtn">❚❚</button>
-  <div id="castFrame"></div><div id="castHint">不用移動，角色自動走位・一指畫符施法・下面左右滑閃開</div>
+  <div id="castFrame"></div><div id="castHint">自動走位・畫符施法・下面左右滑閃開</div>
   <div id="msg"></div>
   <div id="practice"><div class="big"></div><div class="pn"></div></div>
   <div id="joy"><div id="joyKnob"></div></div>
@@ -213,12 +213,12 @@ const TPL=SPELLS.map(s=>normalize(resample(s.tpl,32)));
 function recognize(raw){
  if(raw.length<3)return null;
  let L=0;for(let i=1;i<raw.length;i++)L+=Math.hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]);
- if(L<24)return null;
+ if(L<14)return null;
  const p=normalize(resample(raw,32)),pr=p.slice().reverse();
  let best=null,bestD=1e9,second=1e9;
  TPL.forEach((t,i)=>{let d1=0,d2=0;for(let k=0;k<32;k++){d1+=Math.hypot(p[k][0]-t[k][0],p[k][1]-t[k][1]);d2+=Math.hypot(pr[k][0]-t[k][0],pr[k][1]-t[k][1]);}
   const d=Math.min(d1,d2)/32;if(d<bestD){second=bestD;bestD=d;best=i;}else if(d<second)second=d;});
- const acc=clamp(1-bestD/.58,0,1);
+ const acc=clamp(1-bestD/.78,0,1);
  return{idx:best,acc,dist:bestD,margin:second-bestD};
 }
 
@@ -766,22 +766,24 @@ function castFX(idx,fromP){
  {const g=new THREE.Group();
   const sp=textSprite(s.sym,s.name,s.color);
   sp.position.set((srcW.x+tgtW.x)/2,4.15,-1.2);g.add(sp);
-  const circ=magicCircle(s.color,.8);
+  const circ=magicCircle(s.color,1.15);
   circ.position.set(srcW.x,2.1,srcW.z+(fromP?.55:-.55));g.add(circ);
   const light=new THREE.PointLight(new THREE.Color(s.color),1.6,9);
   light.position.copy(src);g.add(light);
-  addFX(g,1.05,(t,dt)=>{const k=t/1.05;
-   const sc=.6+Math.min(1,t*4)*.75;sp.scale.set(2.5*sc,1.56*sc,1);
+  addFX(g,1.7,(t,dt)=>{const k=t/1.7;
+   const sc=.5+Math.min(1,t*3.4)*1.05;sp.scale.set(4.4*sc,2.75*sc,1);
    sp.position.y=4.15+t*.3;circ.rotation.z+=dt*2.6;
-   circ.scale.setScalar(.5+Math.min(1,t*3.2)*.7);
-   fadeGroup(g,k<.55?1:1-(k-.55)/.45);light.intensity=1.6*(1-k);});}
+   circ.scale.setScalar(.5+Math.min(1,t*2.8)*1.25);
+   fadeGroup(g,k<.6?1:1-(k-.6)/.4);light.intensity=2.6*(1-k);});}
  // 2) ground magic circle under caster
- {const g=new THREE.Group();const circ=magicCircle(s.color,1.15);
+ {const g=new THREE.Group();const circ=magicCircle(s.color,1.45);
   circ.rotation.x=-Math.PI/2;circ.position.set(srcW.x,.05,srcW.z);g.add(circ);
-  addFX(g,1.2,(t,dt)=>{circ.rotation.z+=dt*3;
-   circ.scale.setScalar(.4+Math.min(1,t*2.6)*.75);
-   fadeGroup(g,t<.7?1:1-(t-.7)/.5);});}
- const ti=fromP?.5:.72; // approx impact time
+  addFX(g,1.9,(t,dt)=>{circ.rotation.z+=dt*3;
+   circ.scale.setScalar(.4+Math.min(1,t*2.2)*1.15);
+   fadeGroup(g,t<1.2?1:1-(t-1.2)/.7);});}
+ const big=[11,17,18,19].includes(idx);
+ const ti=big?1.7:(fromP?.8:1.0); // impact time, big spells cinematic
+ particles3(src,s.color,big?70:38,big?3.2:2,.1,1,-1,2.2);
  const impact=(fn)=>{const g=new THREE.Group();let done=false;
   addFX(g,ti+.05,(t)=>{if(t>=ti&&!done){done=true;fn();}});};
  switch(idx){
@@ -798,7 +800,7 @@ function castFX(idx,fromP){
   impact(()=>{particles3(tgt,s.color,26,2.6,.08,.7,2,1.6);});break;}
  case 1:{ // 霜棘 ice spikes from ground
   const g=new THREE.Group();const spikes=[];
-  const circ=magicCircle(s.color,1.35);circ.rotation.x=-Math.PI/2;
+  const circ=magicCircle(s.color,1.15);circ.rotation.x=-Math.PI/2;
   circ.position.set(tgtW.x,.05,tgtW.z);g.add(circ);
   for(let i=0;i<9;i++){const a=i/9*Math.PI*2,r=i?rnd(.45,1.05):0;
    const h=rnd(2,3.4);
@@ -951,7 +953,7 @@ function castFX(idx,fromP){
   const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:new THREE.Color(s.color),
    size:.09,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));
   g.add(pts);
-  addFX(g,2.2,(t,dt)=>{const k=clamp((t-ti+.25)/.3,0,1);
+  addFX(g,void_?3.6:2.4,(t,dt)=>{const k=clamp((t-ti+.25)/.3,0,1);
    g.scale.setScalar(.3+k*.9);core.rotation.y+=dt*7;
    rings.forEach((r,i)=>{r.rotation.z+=dt*(3+i);r.rotation.x+=dt*1.2;});
    circ.rotation.z-=dt*3.4;
@@ -961,7 +963,7 @@ function castFX(idx,fromP){
     arr[i*3+1]=sd.y+(1.55-sd.y)*clamp(1-sd.r/2.6,0,1)*.7;
     arr[i*3+2]=tgtW.z+Math.sin(sd.a)*sd.r;});
    geo.attributes.position.needsUpdate=true;
-   if(t>1.75)fadeGroup(g,1-(t-1.75)/.45);});
+   const vl=void_?3.6:2.4;if(t>vl-.6)fadeGroup(g,1-(t-vl+.6)/.6);});
   impact(()=>{if(void_)particles3(tgt,"#e6d4ff",36,3.4,.09,.8,1,2);
    spawnDebris(V3(tgtW.x,.3,tgtW.z),10,0x584656,1.1,3.4,.22);});
   break;}
@@ -1101,26 +1103,36 @@ function castFX(idx,fromP){
   const sky=magicCircle(s.color,1.9);sky.rotation.x=-Math.PI/2;
   sky.position.set(tgtW.x,7.4,tgtW.z);g.add(sky);
   const moon=new THREE.Group();
-  const disc=new THREE.Mesh(new THREE.SphereGeometry(1.05,28,20),
-   sm("#e8eeff",1,.55,0,"#aebfff"));
+  const disc=new THREE.Mesh(new THREE.SphereGeometry(1.95,32,24),
+   sm("#d7e2f8",1,.6,0,"#7d94c8"));
   disc.scale.z=.42;moon.add(disc);
-  for(let i=0;i<6;i++){const cr=new THREE.Mesh(new THREE.CircleGeometry(rnd(.12,.26),16),
-    gm("#b9c8e8",.55));
-   cr.position.set(rnd(-.6,.6),rnd(-.6,.6),.46);moon.add(cr);}
-  const halo=new THREE.Mesh(new THREE.SphereGeometry(1.3,24,18),gm("#c9d6ff",.22));
+  for(let i=0;i<14;i++){const cr=new THREE.Mesh(new THREE.CircleGeometry(rnd(.16,.42),16),
+    gm("#8fa3c8",.38));
+   cr.position.set(rnd(-1.25,1.25),rnd(-1.25,1.25),.84);moon.add(cr);}
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(2.45,24,18),gm("#c9d6ff",.22));
   halo.scale.z=.5;moon.add(halo);
   moon.visible=false;g.add(moon);
-  const from=V3(tgtW.x-1.6,7.6,tgtW.z-1);
-  addFX(g,ti+.9,(t,dt)=>{sky.rotation.z+=dt*2;
+  const from=V3(tgtW.x-2.2,10.5,tgtW.z-1.4);
+   const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.6,36),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.45,depthWrite:false}));
+   shadow.rotation.x=-Math.PI/2;shadow.position.set(tgtW.x,.04,tgtW.z);g.add(shadow);
+   const target=magicCircle("#ff5a4d",1.7);target.rotation.x=-Math.PI/2;target.position.set(tgtW.x,.06,tgtW.z);g.add(target);
+   const mlight=new THREE.PointLight(0xc9d6ff,0,18);g.add(mlight);
+  addFX(g,ti+1.4,(t,dt)=>{sky.rotation.z+=dt*2;target.rotation.z-=dt*2.4;
    const k=clamp((t-.15)/(ti-.02),0,1);
    moon.visible=k>0;
-   moon.position.copy(from.clone().lerp(V3(tgtW.x,.8,tgtW.z),k*k));
+   moon.position.copy(from.clone().lerp(V3(tgtW.x,1.1,tgtW.z),k*k));
+   moon.scale.setScalar(.65+k*.75);shadow.scale.setScalar(.4+k*1.5);shadow.material.opacity=.2+k*.45;
+   mlight.position.copy(moon.position);mlight.intensity=k>0&&k<1?3.2:0;
    moon.rotation.z+=dt*1.6;
    if(moon.visible&&k<1&&Math.random()<.5)particles3(moon.position,"#dbe6ff",2,.5,.09,.6,0,.2);
    fadeGroup(sky,t<ti?1:1-(t-ti)/.6);
-   if(t>ti+.35)fadeGroup(moon,1-(t-ti-.35)/.55);});
-  impact(()=>{particles3(tgt,"#e8eeff",48,4,.11,1.05,3.5,3);
-   spawnDebris(V3(tgtW.x,.3,tgtW.z),16,0x9fb0d8,1.2,3.8,.26);});
+   if(t>ti+.5){fadeGroup(moon,1-(t-ti-.5)/.9);fadeGroup(shadow,1-(t-ti-.5)/.9);fadeGroup(target,1-(t-ti-.5)/.9);}});
+  impact(()=>{particles3(tgt,"#e8eeff",90,5.2,.13,1.4,4,3.6);
+   spawnDebris(V3(tgtW.x,.3,tgtW.z),30,0x9fb0d8,1.5,4.6,.3);
+   if(G)G.shake=Math.max(G.shake,.9);
+   const eg=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(.7,.14,8,40),gm("#dbe6ff",.9));
+   ring.rotation.x=Math.PI/2;ring.position.set(tgtW.x,.3,tgtW.z);eg.add(ring);
+   addFX(eg,1.1,(t)=>{ring.scale.setScalar(1+t*7);fadeGroup(eg,1-t/1.1);});});
   break;}
  case 19:{ // 天劫 sky circle + lightning pillars
   const g=new THREE.Group();
@@ -1135,18 +1147,18 @@ function castFX(idx,fromP){
    pil.add(beamMesh(V3(px,7.6,pz),V3(px,0,pz),"#ffffff",.13,.9));
    pil.add(beamMesh(V3(px,7.6,pz),V3(px,0,pz),"#c49aff",.3,.32));
    pil.add(boltMesh(V3(px,7.6,pz),V3(px,0,pz),"#e6d4ff",.05));
-   pil.visible=false;pil.userData={delay:.25+i*.16,x:px,z:pz};
+   pil.visible=false;pil.userData={delay:.4+i*.34,x:px,z:pz};
    g.add(pil);pillars.push(pil);}
   const light=new THREE.PointLight(0xffffff,0,20);
   light.position.set(tgtW.x,5,tgtW.z);g.add(light);
-  addFX(g,2.6,(t,dt)=>{sky.rotation.z+=dt*1.7;sky2.rotation.z-=dt*2.5;
+  addFX(g,3.8,(t,dt)=>{sky.rotation.z+=dt*1.7;sky2.rotation.z-=dt*2.5;
    let any=false;
-   for(const p of pillars){const on=t>p.userData.delay&&t<p.userData.delay+.5;
+   for(const p of pillars){const on=t>p.userData.delay&&t<p.userData.delay+.75;
     p.visible=on;if(on){any=true;
      if(Math.random()<.7)particles3(V3(p.userData.x,.4,p.userData.z),"#ffffff",4,2.6,.1,.6,3,2.6);}}
    light.intensity=any?4.2:0;
    if(G&&any)G.shake=Math.max(G.shake,.5);
-   fadeGroup(sky,t<2?1:1-(t-2)/.6);fadeGroup(sky2,t<2?1:1-(t-2)/.6);});
+   fadeGroup(sky,t<3.1?1:1-(t-3.1)/.7);fadeGroup(sky2,t<3.1?1:1-(t-3.1)/.7);});
   impact(()=>spawnDebris(V3(tgtW.x,.4,tgtW.z),22,0x6a5566,1.6,4.4,.3));
   break;}
  }
@@ -1252,7 +1264,8 @@ function syncScene(dt,t){
  // camera: slight follow + shake
  const shx=G&&G.shake>0?rnd(-1,1)*G.shake*.22:0,shy=G&&G.shake>0?rnd(-1,1)*G.shake*.16:0;
  const followX=G?(G.px-.3)*1.1:0;
- camera.position.set(followX+shx,3.85+shy,11.2);
+ if(G&&G.zoom>0)G.zoom=Math.max(0,G.zoom-dt*.7);
+  camera.position.set(followX+shx,3.85+shy,11.2-(G&&G.zoom?G.zoom*1.6:0));
  camera.lookAt(followX*.6,2.15,-5.5);
  renderer.render(scene,camera);
 }
@@ -1326,16 +1339,18 @@ function castSpell(idx,acc){
  if(s.kind==="ult"&&G.rs<100){showMsg("天劫需要共鳴 100（現在 "+Math.floor(G.rs)+"）");fizzle();return;}
  if(G.mp<s.mp){showMsg("魔力不足："+s.name+" 需要 "+s.mp);fizzle();return;}
  G.mp-=s.mp;s.cd=s.kind==="ult"?3:1.1;
- const power=.7+acc*.7; // accuracy matters
+ const power=.65+acc*.75; // accuracy matters
  G.rs=clamp(G.rs+(s.kind==="ult"?-100:6+acc*12),0,100);
  if(G.t-G.lastCast<4)G.combo++;else G.combo=1;
  G.lastCast=G.t;G.maxCombo=Math.max(G.maxCombo,G.combo);
- G.pCast=.45;
+ G.pCast=.85;
  const ex=G.ex,ey=G.ey-.16;
  const dmg=Math.round(s.dmg*power*G.pc.pow);
  showMsg(s.sym+" "+s.name+(acc>.82?"・完美！":acc>.6?"":"・勉強成形"));
  burst(G.px+.06,G.py-.3,s.color,14,.18);
- const fire=(tx,ty,d,delay)=>G.projs.push({x:G.px+.06,y:G.py-.3,tx,ty,dmg:d,color:s.color,from:"p",delay:delay||0,sp:1.02,r:9,kind:s.kind,power:s.dmg*power,spell:s.name,fx:idx});
+ const big=[11,17,18,19].includes(idx);
+ if(big){G.slowmo=1.4;G.zoom=.9;G.shake=Math.max(G.shake,.55);}else G.shake=Math.max(G.shake,.16);
+ const fire=(tx,ty,d,delay)=>G.projs.push({x:G.px+.06,y:G.py-.3,tx,ty,dmg:d,color:s.color,from:"p",delay:(delay||0)+(big?1.15:0),sp:.58,r:9,kind:s.kind,power:s.dmg*power,spell:s.name,fx:idx});
  switch(s.kind){
   case "proj":fire(ex,ey,dmg);break;
   case "aoe":fire(ex,ey,dmg);burst(ex,ey,s.color,26,.4);break;
@@ -1368,7 +1383,7 @@ function enemyCast(){
  const tx=G.decoy>0?clamp(G.px+(Math.random()<.5?-.24:.24),.08,.8):G.px;
  if(G.decoy>0)floatTxt(G.px,G.py-.5,"幻影騙過了！","#7ef0d4");
  G.projs.push({x:G.ex,y:G.ey-.17,tx,ty:G.py-.24,dmg,color:s.color,from:"e",delay:0,sp:Math.min(.82,.52+G.stage*.016),r:10,kind:s.kind,power:s.dmg,spell:s.name,fx:idx});
- G.eCast=.45;burst(G.ex,G.ey-.17,s.color,12,.15);
+ G.eCast=.85;burst(G.ex,G.ey-.17,s.color,20,.2);
  castFX(idx,false);
 }
 function hurtPlayer(d){
@@ -1387,7 +1402,7 @@ function hurtPlayer(d){
  if(G.php<=0){G.php=0;endBattle(false);}
 }
 function hurtEnemy(d,color){
- G.eHurt=.3;G.ehp-=d;G.hits++;G.rs=clamp(G.rs+5,0,100);
+ G.eHurt=.35;G.eFlash=.22;G.ehp-=d;G.hits++;G.rs=clamp(G.rs+5,0,100);
  floatTxt(G.ex,G.ey-.34,"-"+d,color||"#ffe9b0");burst(G.ex,G.ey-.16,color||"#ffd76a",16,.25);
  if(G.ehp<=0){G.ehp=0;endBattle(true);}
 }
@@ -1457,7 +1472,7 @@ addEventListener("pointercancel",()=>{swipeStart=null;},{passive:true});
 cv.addEventListener("pointerdown",e=>{
  if(mode!=="battle"||!G||G.over)return;
  const fx=e.clientX/W,fy=e.clientY/H;
- if(fy>.80||fy<.10)return; // spellbook / top bar zones only
+ if(fy>.80||fy<.05)return; // bottom dodge/spellbook zone only; frame is just a guide
  G.drawing=[[e.clientX,e.clientY]];G.trail=[[e.clientX,e.clientY]];
  cv.setPointerCapture(e.pointerId);
 });
@@ -1473,11 +1488,11 @@ function drawEnd(e){
  if(!G||!G.drawing)return;
  const raw=G.drawing;G.drawing=null;
  const r=recognize(raw);
- if(!r||r.acc<.26){
-   showMsg(r?("符文不成形…最像「"+SPELLS[r.idx].sym+" "+SPELLS[r.idx].name+"」，照法術書再畫一次"):"畫大一點，在框框裡畫出符文");
+ if(!r||r.acc<.06){
+   showMsg(r?("符文不成形…最像「"+SPELLS[r.idx].sym+" "+SPELLS[r.idx].name+"」，照法術書再畫一次"):"再畫大一點點就好");
    fizzle();setTimeout(()=>{if(G)G.trail=[];},350);return;
  }
- $("castHint").textContent="不用移動，角色自動走位・一指畫符施法・下面左右滑閃開";castSpell(r.idx,r.acc);
+ $("castHint").textContent="自動走位・畫符施法・下面左右滑閃開";castSpell(r.idx,r.acc);
  setTimeout(()=>{if(G)G.trail=[];},300);
 }
 cv.addEventListener("pointerup",drawEnd);cv.addEventListener("pointercancel",drawEnd);
@@ -1488,7 +1503,7 @@ function update(dt){
  G.t+=dt;
  G.mp=clamp(G.mp+dt*8.5,0,G.mpmax);
  SPELLS.forEach(s=>s.cd=Math.max(0,s.cd-dt));
- for(const k of ["shield","shieldCd","dodge","dodgeCd","wall","buff","freeze","cage","decoy","eCast","pCast","flash","eHurt"])
+ for(const k of ["shield","shieldCd","dodge","dodgeCd","wall","buff","freeze","cage","decoy","eCast","pCast","flash","eHurt","eFlash"])
    G[k]=Math.max(0,G[k]-dt);
  G.shake=Math.max(0,G.shake-dt*1.6);
  // move
@@ -1554,24 +1569,26 @@ function render(t){
    g.shadowColor=p.color;g.shadowBlur=10;
    g.beginPath();g.arc(p.x*W,p.y*H,p.r,0,7);g.fill();}
   g.shadowBlur=0;g.globalAlpha=1;
-  g.font="bold 22px serif";g.textAlign="center";
+  g.font="900 32px serif";g.textAlign="center";
   for(const f of G.floats){g.globalAlpha=clamp(f.life,0,1);g.fillStyle=f.color;
    g.shadowColor="#000";g.shadowBlur=6;g.fillText(f.txt,f.x*W,f.y*H);}
   g.shadowBlur=0;g.globalAlpha=1;
-  if(G.trail.length>1){g.strokeStyle="#ffe9b0";g.lineWidth=6;g.lineCap="round";g.lineJoin="round";
-   g.shadowColor="#ffd76a";g.shadowBlur=20;g.beginPath();
+  if(G.trail.length>1){g.strokeStyle="#ffe9b0";g.lineWidth=12;g.lineCap="round";g.lineJoin="round";
+   g.shadowColor="#ffd76a";g.shadowBlur=34;g.beginPath();
    g.moveTo(G.trail[0][0],G.trail[0][1]);
    for(const p of G.trail)g.lineTo(p[0],p[1]);g.stroke();g.shadowBlur=0;
    const lp=G.trail[G.trail.length-1];
-   const gr=g.createRadialGradient(lp[0],lp[1],1,lp[0],lp[1],26);
+   const gr=g.createRadialGradient(lp[0],lp[1],1,lp[0],lp[1],44);
    gr.addColorStop(0,"#ffffff");gr.addColorStop(.4,"#ffd76a99");gr.addColorStop(1,"#ffd76a00");
-   g.fillStyle=gr;g.beginPath();g.arc(lp[0],lp[1],26,0,7);g.fill();}
+   g.fillStyle=gr;g.beginPath();g.arc(lp[0],lp[1],44,0,7);g.fill();}
   if(G.flash>0){g.fillStyle="rgba(255,40,30,"+(G.flash*.7)+")";g.fillRect(0,0,W,H);}
+   if(G.eFlash>0){g.fillStyle="rgba(255,255,255,"+(G.eFlash*.9)+")";g.beginPath();g.arc(G.ex*W,(G.ey-.16)*H,90,0,7);g.fill();}
  }
 }
 function loop(ts){
  let dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;
  if(mode==="battle"&&G&&G.drawing&&G.drawing.length>2)dt*=.25; // slow-mo while drawing
+ if(mode==="battle"&&G&&G.slowmo>0){G.slowmo-=dt;dt*=.4;} // big-spell slow-mo
  if(window.__hold){requestAnimationFrame(loop);return;}
  update(dt);render(ts/1000);
  requestAnimationFrame(loop);
