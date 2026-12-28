@@ -5911,11 +5911,13 @@ new GLTFLoader().load('data:application/octet-stream;base64,'+MAYOR_GLB_B64,gltf
     skin.addColorStop(0,'rgba(255,215,184,0.99)');
     skin.addColorStop(0.75,'rgba(252,196,160,0.99)');
     skin.addColorStop(1,'rgba(237,168,126,0.94)');
-    x.fillStyle=skin; x.shadowColor='rgba(237,168,126,0.9)'; x.shadowBlur=26;
+    x.fillStyle=skin; x.shadowColor='rgba(237,168,126,0.75)'; x.shadowBlur=18;
+    /* short, broad, rounded jaw/chin (never a long sharp point) */
     x.beginPath(); x.moveTo(256,148);
-    x.bezierCurveTo(350,148,402,215,398,330);
-    x.bezierCurveTo(394,435,330,512,256,538);
-    x.bezierCurveTo(182,512,118,435,114,330);
+    x.bezierCurveTo(350,148,402,215,398,326);
+    x.bezierCurveTo(395,416,366,478,306,500);
+    x.quadraticCurveTo(256,514,206,500);
+    x.bezierCurveTo(146,478,117,416,114,326);
     x.bezierCurveTo(110,215,162,148,256,148); x.fill();
     x.shadowBlur=0;
     for(const sgn of [-1,1]){
