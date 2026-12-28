@@ -5901,48 +5901,62 @@ new GLTFLoader().load('data:application/octet-stream;base64,'+MAYOR_GLB_B64,gltf
   }
   window.__mayorClips=Object.keys(mayorActions);
   if(mayorActions.Idle){ mayorActions.Idle.play(); mayorCurAction=mayorActions.Idle; }
-  /* symmetrical drawn features (no skin rectangle, never tilted):
-     big clear eyes / brows / lips / blush centred on the head bone */
+  /* big-eye face (yesterday's sample): warm skin oval covers the pale
+     model texture, large clear brown eyes, small lips, no double features */
   const headBone=model.getObjectByName('head');
   if(headBone){
     const fc=document.createElement('canvas'); fc.width=512; fc.height=576;
-    const x=fc.getContext('2d'); x.clearRect(0,0,512,576);
-    x.lineCap='round';
+    const x=fc.getContext('2d'); x.clearRect(0,0,512,576); x.lineCap='round';
+    const skin=x.createRadialGradient(256,300,50,256,330,250);
+    skin.addColorStop(0,'rgba(255,215,184,0.99)');
+    skin.addColorStop(0.75,'rgba(252,196,160,0.99)');
+    skin.addColorStop(1,'rgba(237,168,126,0.94)');
+    x.fillStyle=skin; x.shadowColor='rgba(237,168,126,0.9)'; x.shadowBlur=26;
+    x.beginPath(); x.moveTo(256,148);
+    x.bezierCurveTo(350,148,402,215,398,330);
+    x.bezierCurveTo(394,435,330,512,256,538);
+    x.bezierCurveTo(182,512,118,435,114,330);
+    x.bezierCurveTo(110,215,162,148,256,148); x.fill();
+    x.shadowBlur=0;
     for(const sgn of [-1,1]){
-      const ex=256+sgn*92;
-      x.strokeStyle='rgba(92,64,50,0.78)'; x.lineWidth=9;       /* soft brow */
-      x.beginPath(); x.moveTo(ex-52,168); x.quadraticCurveTo(ex,150,ex+52,164); x.stroke();
-      x.fillStyle='rgba(255,252,248,0.96)';                      /* eye white */
-      x.beginPath(); x.moveTo(ex-46,242);
-      x.quadraticCurveTo(ex,206,ex+46,240);
-      x.quadraticCurveTo(ex,268,ex-46,242); x.fill();
-      const g=x.createRadialGradient(ex,238,4,ex,238,34);        /* brown iris */
-      g.addColorStop(0,'#2a1a12'); g.addColorStop(0.55,'#5a3822'); g.addColorStop(1,'#8a5a34');
-      x.fillStyle=g; x.beginPath(); x.ellipse(ex,240,32,40,0,0,7); x.fill();
-      x.fillStyle='#170f0b'; x.beginPath(); x.ellipse(ex,242,15,23,0,0,7); x.fill();
-      x.fillStyle='rgba(255,255,255,0.95)';
-      x.beginPath(); x.arc(ex-10,226,8,0,7); x.fill();
-      x.beginPath(); x.arc(ex+12,256,5,0,7); x.fill();
-      x.strokeStyle='rgba(52,34,26,0.92)'; x.lineWidth=11;       /* upper lash */
-      x.beginPath(); x.moveTo(ex-48,240); x.quadraticCurveTo(ex,204,ex+48,238); x.stroke();
-      x.strokeStyle='rgba(150,100,78,0.38)'; x.lineWidth=6;      /* lower lid */
-      x.beginPath(); x.moveTo(ex-34,262); x.quadraticCurveTo(ex,278,ex+34,262); x.stroke();
-      const bl=x.createRadialGradient(256+sgn*138,348,4,256+sgn*138,348,58);
-      bl.addColorStop(0,'rgba(240,140,140,0.30)'); bl.addColorStop(1,'rgba(240,140,140,0)');
-      x.fillStyle=bl; x.beginPath(); x.ellipse(256+sgn*138,348,58,32,0,0,7); x.fill();
+      const ex=256+sgn*86;
+      x.strokeStyle='rgba(88,58,44,0.85)'; x.lineWidth=10;       /* brow */
+      x.beginPath(); x.moveTo(ex-56,192); x.quadraticCurveTo(ex,172,ex+56,188); x.stroke();
+      x.strokeStyle='rgba(170,120,95,0.45)'; x.lineWidth=6;      /* eyelid crease */
+      x.beginPath(); x.moveTo(ex-50,232); x.quadraticCurveTo(ex,214,ex+50,230); x.stroke();
+      x.fillStyle='rgba(255,253,250,0.98)';                      /* eye white */
+      x.beginPath(); x.moveTo(ex-58,268);
+      x.quadraticCurveTo(ex,222,ex+58,266);
+      x.quadraticCurveTo(ex,306,ex-58,268); x.fill();
+      const g=x.createRadialGradient(ex,262,5,ex,266,44);        /* big brown iris */
+      g.addColorStop(0,'#20130d'); g.addColorStop(0.5,'#54331e'); g.addColorStop(1,'#96683c');
+      x.fillStyle=g; x.beginPath(); x.ellipse(ex,268,40,50,0,0,7); x.fill();
+      x.fillStyle='#120b08'; x.beginPath(); x.ellipse(ex,270,19,29,0,0,7); x.fill();
+      x.fillStyle='rgba(255,255,255,0.98)';
+      x.beginPath(); x.arc(ex-13,250,10,0,7); x.fill();
+      x.beginPath(); x.arc(ex+15,286,6,0,7); x.fill();
+      x.strokeStyle='rgba(40,25,20,0.96)'; x.lineWidth=14;       /* upper lash */
+      x.beginPath(); x.moveTo(ex-60,266); x.quadraticCurveTo(ex,220,ex+60,264); x.stroke();
+      x.strokeStyle='rgba(150,100,78,0.5)'; x.lineWidth=7;       /* lower lid */
+      x.beginPath(); x.moveTo(ex-42,298); x.quadraticCurveTo(ex,316,ex+42,298); x.stroke();
+      const bl=x.createRadialGradient(256+sgn*116,352,4,256+sgn*116,352,46);
+      bl.addColorStop(0,'rgba(244,145,145,0.42)'); bl.addColorStop(1,'rgba(244,145,145,0)');
+      x.fillStyle=bl; x.beginPath(); x.ellipse(256+sgn*116,352,46,28,0,0,7); x.fill();
     }
-    x.fillStyle='rgba(202,104,112,0.88)';                         /* small lips */
-    x.beginPath(); x.moveTo(218,424);
-    x.quadraticCurveTo(240,406,256,418); x.quadraticCurveTo(272,406,294,424);
-    x.quadraticCurveTo(276,450,256,450); x.quadraticCurveTo(236,450,218,424); x.fill();
-    x.strokeStyle='rgba(150,70,78,0.55)'; x.lineWidth=5;
-    x.beginPath(); x.moveTo(222,424); x.quadraticCurveTo(256,434,290,424); x.stroke();
+    x.strokeStyle='rgba(190,135,105,0.55)'; x.lineWidth=6;       /* tiny nose */
+    x.beginPath(); x.moveTo(258,318); x.quadraticCurveTo(250,340,256,346); x.stroke();
+    x.fillStyle='rgba(205,105,112,0.92)';                        /* small lips */
+    x.beginPath(); x.moveTo(224,388);
+    x.quadraticCurveTo(242,372,256,382); x.quadraticCurveTo(270,372,288,388);
+    x.quadraticCurveTo(272,410,256,410); x.quadraticCurveTo(240,410,224,388); x.fill();
+    x.strokeStyle='rgba(150,70,78,0.6)'; x.lineWidth=5;
+    x.beginPath(); x.moveTo(228,388); x.quadraticCurveTo(256,397,284,388); x.stroke();
     const ftex=new THREE.CanvasTexture(fc); ftex.colorSpace=THREE.SRGBColorSpace;
     ftex.anisotropy=renderer.capabilities.getMaxAnisotropy();
-    const decal=new THREE.Mesh(new THREE.PlaneGeometry(0.172,0.165),
+    const decal=new THREE.Mesh(new THREE.PlaneGeometry(0.195,0.215),
       new THREE.MeshBasicMaterial({map:ftex,transparent:true,depthWrite:false,
         polygonOffset:true,polygonOffsetFactor:-2}));
-    decal.position.set(0,0.060,0.174); decal.rotation.set(-0.04,0,0);
+    decal.position.set(0,0.062,0.176); decal.rotation.set(-0.04,0,0);
     decal.renderOrder=5; headBone.add(decal); window.__faceDecal=decal;
   }
   mayor.add(axe); axe.scale.setScalar(1.05);
