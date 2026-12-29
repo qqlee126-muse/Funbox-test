@@ -5993,7 +5993,7 @@ function applyPose(p,name,t){
 const mayor=makeChibi({skin:0xffd0aa,hair:0x141824,top:0xff5f8f,bottom:0x18b8b0,
   trim:0xffd23f,scale:1.0,seed:20261228});
 let mayorAnimState='idle';
-window.__mayorModelReady=true; window.__chibiMayor=true; window.__townVersion='1.0.16';
+window.__mayorModelReady=true; window.__chibiMayor=true; window.__townVersion='1.0.18';
 const faceLight=new THREE.PointLight(0xffe9d6,5,24,1.6);
 faceLight.position.set(0,4.0,4.2); mayor.add(faceLight); window.__faceLight=faceLight;
 const partner=makeChibi({skin:0xffdab8,hair:0x5a3420,top:0x2e9bff,bottom:0xffb020,
@@ -6001,19 +6001,76 @@ const partner=makeChibi({skin:0xffdab8,hair:0x5a3420,top:0x2e9bff,bottom:0xffb02
 const partnerTag=nameSprite('夥伴'); partnerTag.scale.set(1.15,0.27,1);
 partnerTag.position.y=4.78; partner.add(partnerTag);
 scene.add(partner); window.__secondReady=true; window.__partner=partner;
+let partnerPos=null, partnerHeading=0, partnerState='idle';
+/* v117: partner has her OWN schedule, clock and feet — never mirrors the mayor.
+   Her pose clock runs slower (x0.86) and far out of phase, her work pose is
+   always a different job from the mayor's, and she trails behind when walking
+   instead of being rigidly glued beside her. */
+function partnerPoseFor(st,t){
+  const cyc=Math.floor((t+2.3)/6.5)%2; /* her own 6.5s job cycle, offset from mayor's 4.5s */
+  switch(st){
+    case 'walk':  return cyc?'carry':'walk';   /* sometimes she hauls the log instead */
+    case 'carry': return 'walk';               /* mayor hauls, she walks free swinging arms */
+    case 'chop':  return cyc?'tie':'crouch';   /* mayor chops, she ties rope / gathers chips */
+    case 'build': return cyc?'thatch':'tie';   /* mayor hammers, she thatches / ties */
+    case 'tie':   return 'thatch';
+    case 'thatch':return 'tie';
+    case 'crouch':return cyc?'tie':'thatch';
+    case 'sit':   return cyc?'tie':'crouch'; /* mayor short rest, partner keeps working */
+    case 'lie':   return 'lie';                /* night: both sleep, different phase/spot */
+    default:      return cyc?'tie':'crouch';   /* daytime: partner works too, never sits idle */
+  }
+}
 function updateChibi(dt,t){
   const st=mayorAnimState;
   window.__mayorState=st;
-  /* partner cooperates beside the mayor with the same pose */
-  const ry=mayor.rotation.y, ox=1.85, oz=-0.55;
-  partner.position.set(mayor.position.x+ox*Math.cos(ry)+oz*Math.sin(ry),
-    mayor.position.y, mayor.position.z-ox*Math.sin(ry)+oz*Math.cos(ry));
-  partner.rotation.y=ry;
-  if(!qs.has('closeup')) applyPose(partner,st,t+0.7);
+  const pt=t*0.86+19.3; /* partner clock: slower step freq + big phase offset */
+  let pst=partnerPoseFor(st,t);
+  const ry=mayor.rotation.y;
+  /* where she wants to be: trailing behind-side while travelling,
+     beside-front while working, other side while sleeping */
+  let ox,oz;
+  if(st==='walk'||st==='carry'){ ox=2.45+Math.sin(t*0.31)*0.55; oz=-2.75+Math.cos(t*0.23)*0.75; }
+  else if(st==='lie'){ ox=-2.25; oz=0.55; }
+  else { ox=2.10; oz=0.40; }
+  const tx=mayor.position.x+ox*Math.cos(ry)+oz*Math.sin(ry);
+  const tz=mayor.position.z-ox*Math.sin(ry)+oz*Math.cos(ry);
+  if(!partnerPos){ partnerPos=new THREE.Vector3(tx,groundH(tx,tz),tz); partnerHeading=ry+0.4; }
+  const dx=tx-partnerPos.x, dz=tz-partnerPos.z, dist=Math.hypot(dx,dz);
+  const travelling=(st==='walk'||st==='carry');
+  let speed=0;
+  if(dist>0.12){
+    /* walk there on her own feet; eased speed so she lags and settles, never glued */
+    speed=Math.min(dist>7?6.4:4.15, 1.4+dist*1.35);
+    const step=Math.min(dist,speed*dt);
+    partnerPos.x+=dx/dist*step; partnerPos.z+=dz/dist*step;
+    if(pst!=='walk'&&pst!=='carry') pst='walk';
+    const want=Math.atan2(dx,dz);
+    let dh=want-partnerHeading;
+    while(dh>Math.PI)dh-=Math.PI*2; while(dh<-Math.PI)dh+=Math.PI*2;
+    partnerHeading+=dh*Math.min(1,dt*3.2);
+  }else{
+    /* settled: face her own work, turned away from the mayor's facing */
+    const yawOff={tie:0.55,thatch:-0.50,crouch:0.38,idle:-0.65,sit:0.45,lie:-0.30,walk:0.30,carry:0.30}[pst]||0.4;
+    const want=ry+yawOff+Math.sin(t*0.21)*0.12;
+    let dh=want-partnerHeading;
+    while(dh>Math.PI)dh-=Math.PI*2; while(dh<-Math.PI)dh+=Math.PI*2;
+    partnerHeading+=dh*Math.min(1,dt*2.4);
+    if(travelling&&(pst==='walk'||pst==='carry')&&dist<=0.12) pst='idle'; /* she pauses, mayor doesn't */
+  }
+  partnerPos.y=groundH(partnerPos.x,partnerPos.z);
+  partner.position.copy(partnerPos);
+  partner.rotation.y=partnerHeading;
+  if(!qs.has('closeup')){ partnerState=pst; window.__partnerState=pst; applyPose(partner,pst,pt); }
+  const effPst=qs.has('closeup')?partnerState:pst;
+  partnerLog.visible=(effPst==='carry');
+  partnerRope.visible=(effPst==='tie');
+  partnerLeaf.visible=(effPst==='thatch');
   const tagY={sit:2.95,lie:1.45,crouch:3.15}[st]||4.78;
+  const pTagY={sit:2.95,lie:1.45,crouch:3.15}[pst]||4.78;
   const k=1-Math.exp(-dt*6.0), tag=window.__mayorTag;
   if(tag) tag.position.y+=(tagY-tag.position.y)*k;
-  partnerTag.position.y+=(tagY-partnerTag.position.y)*k;
+  partnerTag.position.y+=(pTagY-partnerTag.position.y)*k;
   carryLog.visible=(st==='carry');
   axe.visible=(st==='chop'||st==='build');
   if(axe.visible){ const sw=Math.sin(t*4.4);
@@ -6058,6 +6115,10 @@ leafProp.visible=false; mayor.add(leafProp);
 const ropeProp=mesh(new THREE.TorusGeometry(0.27,0.065,7,20),MAT(0xc9a86a),0,2.52,0.78);
 ropeProp.rotation.x=0.38;
 ropeProp.visible=false; mayor.add(ropeProp);
+/* partner's own props so her different job reads clearly (v117) */
+const partnerLog=carryLog.clone(); partnerLog.visible=false; partner.add(partnerLog);
+const partnerRope=ropeProp.clone(); partnerRope.visible=false; partner.add(partnerRope);
+const partnerLeaf=leafProp.clone(); partnerLeaf.visible=false; partner.add(partnerLeaf);
 
 /* activity agent: walks a route, does tasks, rests at night */
 const V3=(x,z)=>new THREE.Vector3(x,groundH(x,z),z);
@@ -6130,15 +6191,17 @@ function updateAgent(a,dt,t,night){
 }
 const beachSpot=V3(-2,116), gardenSpot=V3(24,17), wellSpot=V3(-14,23),
       fallsSpot=V3(-66,-46), chopSpot=V3(38,64), shoreSpot=V3(16,104);
+/* v118 daytime = work first: chop -> carry log -> build/tie/thatch -> garden/well,
+   sit is only a 3s breather late in the loop; night still lies down to sleep. */
 const mayorAgent=makeAgent(mayor,[
-  {at:V3(firePos.x+3.4,firePos.z+1),dur:9,pose:poseSit,face:Math.atan2(firePos.x-(firePos.x+3.4),firePos.z-(firePos.z+1))},
-  {at:gardenSpot,dur:8,pose:poseBend},
-  {at:wellSpot,dur:5,pose:poseBend},
   {at:chopSpot,dur:9,pose:poseChop,face:Math.PI/2,onStart:()=>axe.visible=true,onEnd:()=>axe.visible=false},
   {at:V3(CAMP.x+1,CAMP.z-4.5),dur:(D<=3?17:11),pose:poseBuildCycle,carry:true,face:Math.atan2(CAMP.x-(CAMP.x+1),CAMP.z-(CAMP.z-4.5))},
-  {at:fallsSpot,dur:9,pose:poseIdle,face:-0.8},
-  {at:beachSpot,dur:8,pose:poseIdle,face:0.15},
-  {at:shoreSpot,dur:6,pose:poseBend},
+  {at:gardenSpot,dur:7,pose:poseBend},
+  {at:wellSpot,dur:5,pose:poseBend},
+  {at:chopSpot,dur:8,pose:poseChop,face:Math.PI/2,onStart:()=>axe.visible=true,onEnd:()=>axe.visible=false},
+  {at:V3(CAMP.x+1,CAMP.z-4.5),dur:12,pose:poseBuildCycle,carry:true,face:Math.atan2(CAMP.x-(CAMP.x+1),CAMP.z-(CAMP.z-4.5))},
+  {at:shoreSpot,dur:5,pose:poseBend},
+  {at:V3(firePos.x+3.4,firePos.z+1),dur:3,pose:poseSit,face:Math.atan2(firePos.x-(firePos.x+3.4),firePos.z-(firePos.z+1))},
 ],3.35,0,V3(firePos.x+3.1,firePos.z+1.2));
 mayorAgent.carryProp=carryLog;
 mayorAgent.restPose=poseLie;
@@ -6799,8 +6862,12 @@ function animate(){
     mayor.rotation.y=0.12; mayorTag.visible=false; mayorBubble.visible=false;
     const pn=window.__poseOverride||qs.get('pose')||'idle', pt=qs.has('tpose')?parseFloat(qs.get('tpose'))||0:t;
     applyPose(mayor,pn,pt); mayorAnimState=pn;
-    partner.position.set(mayor.position.x+1.85,mayor.position.y,mayor.position.z-0.55);
-    partner.rotation.y=0.12; partnerTag.visible=false; applyPose(partner,pn,pt+0.7); }
+    partner.position.set(mayor.position.x+2.05,mayor.position.y,mayor.position.z+0.35);
+    partner.rotation.y=0.12+0.55; partnerTag.visible=false;
+    const pn2=qs.get('pose2')||partnerPoseFor(pn,pt);
+    partnerState=pn2; window.__partnerState=pn2;
+    partnerLog.visible=(pn2==='carry'); partnerRope.visible=(pn2==='tie'); partnerLeaf.visible=(pn2==='thatch');
+    applyPose(partner,pn2,pt*0.86+19.3); }
   else updateAgent(mayorAgent,dt,t,night);
   updateChibi(dt,t);
   for(const a of folk) updateAgent(a,dt,t,night);
