@@ -43,7 +43,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-actio
 <div class="card" id="card"><div class="ic">🐬</div><div class="nm">海底推幣</div>
 <div class="ds">投幣先飛上天再掉下來<br>推板真的推幣堆<br>三轉盤連線送幣雨<br>推落獎盒 1000 彩券</div>
 <div class="cost">🪙 1 代幣 / 次</div></div>
-</div><div id="ver">v1.0.6</div></div>
+</div><div id="ver">v1.0.7</div></div>
 <canvas id="cv"></canvas><div id="toast"></div>
 </div>
 <div id="controls">
@@ -156,6 +156,8 @@ let engine,plate,coins=[],boxes=[],flyers=[],fallers=[],rings=[],shake=0,phase=0
 const SYM=['🐬','🐚','🦀'],SYM_TIC=[40,20,30];
 let reels=[0,1,2],reelSpin=null,rainLeft=0,rainTimer=0;
 let leverCredits=0,leverAnim=0,leverDrag=null; // 投幣得拉桿次數
+let insertQueue=[],insertTimer=0,edgeTimer=0; // 一幣一幣進、一幣一幣出
+function randZ(){const r=Math.random();return r<.16?0:r<.43?1:r<.70?2:r<.89?3:4;} // 堆疊高度隨機亂數0-4層
 let reelPos=[0,0,0],reelSpeed=[0,0,0];
 function mkCoin(x,y,rest){const b=Bodies.circle(x,y,16,{friction:.45,frictionStatic:.9,frictionAir:FAIR,restitution:rest==null?.08:rest,density:.0018});
  b.plugin.gold=Math.random()<.28;b.plugin.z=0;return b;}
@@ -166,12 +168,10 @@ function initMachine(){
  engine.positionIterations=12;engine.velocityIterations=10;
  plate=Bodies.rectangle(360,TOP,560,48,{isStatic:true,friction:.35});
  Composite.add(engine.world,[Bodies.rectangle(60,710,20,640,{isStatic:true}),Bodies.rectangle(660,710,20,640,{isStatic:true}),plate]);
- coins=[];boxes=[];flyers=[];fallers=[];rings=[];shake=0;phase=0;reelSpin=null;rainLeft=0;leverCredits=0;leverAnim=0;leverDrag=null;
+ coins=[];boxes=[];flyers=[];fallers=[];rings=[];shake=0;phase=0;reelSpin=null;rainLeft=0;leverCredits=0;leverAnim=0;leverDrag=null;insertQueue=[];insertTimer=0;edgeTimer=0;
  for(let r=0;r<11;r++)for(let c=0;c<17;c++){if(Math.random()<.03)continue;
   const cn=mkCoin(102+c*32+(r%2)*16+R(-1.5,1.5),TOP+132+r*28.5+R(-1.5,1.5));
-  const patch=Math.sin(c*.55+r*.8)+Math.sin(r*.45-c*.3);
-  cn.plugin.z=patch>1.15?3:(patch>.5?2:(patch>-.15?1:0));
-  if(Math.random()<.24)cn.plugin.z=Math.min(4,cn.plugin.z+1);
+  cn.plugin.z=randZ();cn.plugin.zt=cn.plugin.z;cn.plugin.zT=RI(60,240); // 每顆隨機層數,高低錯落
   coins.push(cn);}
  boxes=[mkBox(190,780,200,34),mkBox(380,835,500,38),mkBox(540,765,1000,42)];
  Composite.add(engine.world,[...coins,...boxes]);
@@ -186,7 +186,8 @@ function launchCoin(x,free){
   gold:free?Math.random()<.3:true,free:!!free,r:16,landY:0});
 }
 function insert(x){
- if(!pay(1))return;sfx('coin');launchCoin(x,false);
+ if(!pay(1))return;
+ insertQueue.push(x); // 一幣一幣出去,不一次噴
  leverCredits++;toast('🎰 拉桿亮了,拉下拉桿轉轉盤!');
 }
 function pullLever(){
@@ -228,8 +229,7 @@ function stepPhysics(){
    f.ang+=f.va;
    if(p>=1){ // 砸進幣堆
     const b=mkCoin(f.tx,f.landY,.55);b.plugin.gold=f.gold;
-    let nz=0,nn=0;for(const c of coins){if(Math.hypot(c.position.x-f.tx,c.position.y-f.landY)<58){nz+=c.plugin.z||0;nn++;}}
-    b.plugin.z=nn?Math.min(4,Math.round(nz/nn)+1):1;
+    b.plugin.z=randZ();b.plugin.zt=b.plugin.z;b.plugin.zT=RI(60,240); // 砸下疊幾層也隨機
     Body.setDensity(b,.0045);
     Body.setVelocity(b,{x:R(-1.2,1.2),y:6});
     Body.setAngularVelocity(b,f.va*2.2);
@@ -249,17 +249,32 @@ function stepPhysics(){
   }
   return true;});
  rings=rings.filter(rg=>{rg.r+=7.5;rg.a-=.055;return rg.a>0;});
- for(const b of coins){if(b.isSleeping)continue;
-  const target=b.position.y>EDGE-46?0:(b.speed>5?Math.max(0,(b.plugin.z||0)-1):(b.plugin.z||0));
-  b.plugin.z+=(target-(b.plugin.z||0))*.03;}
+ // 投幣佇列:前一顆落地後才出下一顆,一幣一幣進
+ if(insertTimer>0)insertTimer--;
+ if(insertQueue.length&&insertTimer<=0&&!flyers.some(f=>!f.free)){
+  sfx('coin');launchCoin(insertQueue.shift(),false);insertTimer=26;}
+ for(const b of coins){
+  if(b.plugin.zT==null){b.plugin.zt=b.plugin.z||0;b.plugin.zT=RI(60,240);}
+  if(b.plugin.zT>0)b.plugin.zT--;
+  // 被推擠塌下/晃動後,層數重新隨機;邊緣快掉的壓低
+  if(b.position.y>EDGE-46)b.plugin.zt=0;
+  else if(b.speed>3.2&&b.plugin.zT<=0){b.plugin.zt=randZ();b.plugin.zT=RI(90,260);}
+  b.plugin.z+=((b.plugin.zt||0)-(b.plugin.z||0))*.05;}
  if(shake>0)shake=Math.max(0,shake-.55);
  Engine.update(engine,1000/60);
- // edge falls
+ // edge falls:一顆一顆被擠下,不整片雪崩
+ if(edgeTimer>0)edgeTimer--;
+ const crossed=coins.filter(b=>b.position.y>EDGE+8).sort((a,b)=>b.position.y-a.position.y);
+ let dropped=null;
+ if(crossed.length&&edgeTimer<=0){dropped=crossed[0];edgeTimer=34;} // 約0.6秒才擠下一顆,一幣一幣出
+ for(const b of crossed){if(b!==dropped){ // 還沒輪到的先卡在邊緣,被後面擠著等
+   Body.setPosition(b,{x:b.position.x,y:EDGE+6});
+   Body.setVelocity(b,{x:b.velocity.x*.6,y:Math.min(b.velocity.y,.4)});}}
  coins=coins.filter(b=>{
-  if(b.position.y>EDGE+8){
+  if(b===dropped){
    fallers.push({x:b.position.x,y:EDGE+16,vx:b.velocity.x*.5,vy:2.6,r:16,ang:b.angle,va:R(.2,.4),gold:b.plugin.gold});
    Composite.remove(engine.world,b);
-   winTickets(2,false,b.position.x,EDGE+34);sfx('fall'); // 掉下邊緣這一刻才給彩券
+   winTickets(2,false,b.position.x,EDGE+34);sfx('fall'); // 擠下邊緣這一刻才給彩券
    return false;}
   return true;});
  boxes=boxes.filter(b=>{
@@ -273,9 +288,9 @@ function stepPhysics(){
    return false;}
   return true;});
  // coin rain from reels
- if(rainLeft>0){if(--rainTimer<=0){rainTimer=7;rainLeft--;launchCoin(R(130,590),true);sfx('clink');}}
+ if(rainLeft>0){if(--rainTimer<=0&&!flyers.length){rainTimer=34;rainLeft--;launchCoin(R(130,590),true);sfx('clink');}} // 幣雨也一顆一顆下
  // house refill keeps pile alive
- if(coins.length<150&&Math.random()<.03)launchCoin(R(130,590),true);
+ if(coins.length<150&&!flyers.length&&Math.random()<.012)launchCoin(R(130,590),true);
  // 拉桿彈回
  if(leverAnim>0)leverAnim=Math.max(0,leverAnim-.028);
  // reels:加速滾動->減速->一個一個停下定格
@@ -456,7 +471,7 @@ window.__go=go;window.__insert=insert;window.__pull=pullLever;
 window.__flyers=()=>flyers.map(f=>({stage:f.stage,t:f.t,x:Math.round(f.x),y:Math.round(f.y),r:Math.round(f.r)}));
 window.__state=()=>({coins:coins.length,boxes:boxes.length,flyers:flyers.length,rings:rings.length,tok:S.tok,tic:S.tic,
  awake:coins.filter(b=>!b.isSleeping).length,leverCredits,spinning:!!reelSpin,
- frontY:coins.length?Math.max(...coins.map(b=>b.position.y)):0});
+ frontY:coins.length?Math.max(...coins.map(b=>b.position.y)):0,queue:insertQueue.length,rainLeft,zHist:[0,1,2,3,4].map(z=>coins.filter(b=>Math.round(b.plugin.z||0)===z).length)});
 if(location.hash==='#play')go();
 </script>
 </body></html>
