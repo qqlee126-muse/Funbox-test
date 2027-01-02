@@ -121,9 +121,9 @@ button.on{background:#e8a13c;color:#fff;border-color:#c97f22}
 <aside id="help" class="panel">
   <header><h2>操作</h2><span>Muse鎮</span><button class="close" data-close="help">關閉</button></header>
   <div class="body">
-    <div class="entry"><h3>鳥瞰</h3><p>拖曳轉鏡頭，滾輪或雙指縮放。島上時間 1:6（遊戲 1 小時＝現實 6 小時，島上 1 天＝現實 6 天），白天很長，晚上來會看到營火和星星。</p></div>
+    <div class="entry"><h3>鳥瞰</h3><p>拖曳轉鏡頭，滾輪或雙指縮放。島上時間 36:1（島上 36 小時＝現實 1 小時，島上 1 天＝現實 40 分鐘），晝夜很快輪替，晚上會看到營火和星星。</p></div>
     <div class="entry"><h3>第一人稱逛鎮</h3><p>按「下去逛」：電腦用 W A S D 走路、滑鼠拖曳或點一下畫面鎖定滑鼠轉頭、Shift 快跑、空白鍵跳。手機用左下搖桿走路，手指拖曳畫面轉頭。再按一次「回鳥瞰」離開。</p></div>
-    <div class="entry"><h3>這座島怎麼長大</h3><p>2026 年 12 月 28 日開島，現在島上時間 1:6：遊戲 1 小時＝現實 6 小時，島上 1 天＝現實 6 天。第 2 天葉子棚、第 3 天第一間茅屋已蓋好。鎮民會陸續搭船來，建物從平安時代的茅草屋，一路長成戰國城下町、明治洋館、大正車站、昭和商店街，最後是現代科技文明。目標人口 1000，沒有期限，慢慢建。每天晚上 11 點，鎮長會在聊天室報告，也會把新的一頁寫進鎮誌。</p></div>
+    <div class="entry"><h3>這座島怎麼長大</h3><p>2026 年 12 月 28 日開島，現在島上時間 36:1：島上 36 小時＝現實 1 小時，島上 1 天＝現實 40 分鐘。第 2 天葉子棚、第 3 天第一間茅屋已蓋好。鎮民會陸續搭船來，建物從平安時代的茅草屋，一路長成戰國城下町、明治洋館、大正車站、昭和商店街，最後是現代科技文明。目標人口 1000，沒有期限，慢慢建。每天晚上 11 點，鎮長會在聊天室報告，也會把新的一頁寫進鎮誌。</p></div>
   </div>
 </aside>
 
@@ -4769,13 +4769,13 @@ window.GLTFLoader=GLTFLoader;
 const START = Date.UTC(2026,11,27,16,5,0); // 2026-12-28 00:05 Asia/Taipei
 const qs = new URLSearchParams(location.search);
 const DAY_MS = 86400000;
-/* Island clock 1:6: 1 game hour = 6 real hours (1 game day = 6 real days).
-   Anchor: real 2026-12-29 17:16 Taipei = island day 3, 10:00 daytime.
+/* Island clock 36:1: 36 game hours = 1 real hour (1 game day = 40 real minutes).
+   Anchor: real 2027-01-02 12:19 Taipei = island day 3, 21:00 evening (continues day 3, no day jump).
    Day-2 leaf shelter and day-3 first hut are already up at the anchor. */
-const CLOCK_ANCHOR_REAL = Date.UTC(2026,11,29,9,16,0);
-const CLOCK_ANCHOR_GAME = START + 2*DAY_MS + 9*3600000 + 55*60000;
+const CLOCK_ANCHOR_REAL = Date.UTC(2027,0,2,4,19,0);
+const CLOCK_ANCHOR_GAME = START + 2*DAY_MS + 20*3600000 + 55*60000;
 function simNow(){
-  let t = CLOCK_ANCHOR_GAME + (Date.now()-CLOCK_ANCHOR_REAL)/6;
+  let t = CLOCK_ANCHOR_GAME + (Date.now()-CLOCK_ANCHOR_REAL)*36;
   if(qs.has('day')) t = START + (parseFloat(qs.get('day'))-1)*DAY_MS + 10*3600000;
   if(qs.has('hour')){ const d=new Date(t); t = t - (t%DAY_MS) + parseFloat(qs.get('hour'))*3600000; }
   return t;
@@ -5997,7 +5997,7 @@ function applyPose(p,name,t){
 const mayor=makeChibi({skin:0xffd0aa,hair:0x141824,top:0xff5f8f,bottom:0x18b8b0,
   trim:0xffd23f,scale:1.0,seed:20261228});
 let mayorAnimState='idle';
-window.__mayorModelReady=true; window.__chibiMayor=true; window.__townVersion='1.0.20'; window.__clockRatio='1:6'; window.__islandDay=dayInt(); window.__islandHour=gameHourFloat();
+window.__mayorModelReady=true; window.__chibiMayor=true; window.__townVersion='1.0.21'; window.__clockRatio='36:1'; window.__islandDay=dayInt(); window.__islandHour=gameHourFloat();
 const faceLight=new THREE.PointLight(0xffe9d6,5,24,1.6);
 faceLight.position.set(0,4.0,4.2); mayor.add(faceLight); window.__faceLight=faceLight;
 const partner=makeChibi({skin:0xffdab8,hair:0x5a3420,top:0x2e9bff,bottom:0xffb020,
