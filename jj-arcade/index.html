@@ -43,7 +43,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-actio
 <div class="card" id="card"><div class="ic">🐬</div><div class="nm">海底推幣</div>
 <div class="ds">投幣先飛上天再掉下來<br>推板真的推幣堆<br>投哪邊那邊轉盤轉<br>三個一樣入彩券＋免費重轉<br>❓三轉盤全轉獎勵加倍<br>推落獎盒 一盒200・兩盒500・三盒800</div>
 <div class="cost">🪙 1 代幣 / 次</div></div>
-</div><div id="ver">v1.1.2</div></div>
+</div><div id="ver">v1.1.3</div></div>
 <canvas id="cv"></canvas><div id="toast"></div>
 </div>
 <div id="controls">
@@ -225,7 +225,11 @@ function reelStopped(i){
  if(pendingSpin[i]>0){pendingSpin[i]--;spinReel(i,false);}
 }
 function stepPhysics(){
- phase+=PLATE_SPEED;
+ let loadN=0,loadZ=0; // 推板推力有限:接觸區堆越重,推板前進越慢
+ for(const b of coins)if(b.position.y<plate.position.y+86){loadN++;loadZ+=b.plugin.z||0;}
+ const avgZ=loadN?loadZ/loadN:2;
+ const loadFactor=Math.max(.52,Math.min(1.05,1.16-avgZ*.12));
+ phase+=PLATE_SPEED*loadFactor;
  const py=TOP+PLATE_STROKE+Math.sin(phase)*PLATE_STROKE;
  Body.setVelocity(plate,{x:0,y:py-plate.position.y});
  Body.setPosition(plate,{x:360,y:py});
@@ -291,6 +295,10 @@ function stepPhysics(){
   if(b.plugin.up>0&&(b.speed>1.5||(Math.cos(phase)>0&&b.position.y<py+120&&Math.random()<.02))){
    b.plugin.up=Math.max(0,b.plugin.up-.07);
    if(b.plugin.up===0){sfx('clink');Body.setVelocity(b,{x:b.velocity.x+R(-.8,.8),y:b.velocity.y+R(.4,1)});}}
+  const rz=Math.round(b.plugin.z||0);
+  if(b.plugin.massZ!==rz){b.plugin.massZ=rz; // 重量物理:疊越高越重、摩擦越大,推得慢動得少但不卡死
+   Body.setDensity(b,.0018*(1+rz*.6));b.friction=.45+rz*.07;
+   b.frictionStatic=.6+rz*.12;b.frictionAir=.018+rz*.011;}
   const dz=(b.plugin.zt||0)-(b.plugin.z||0);
   b.plugin.z+=dz*(dz<0?.13:.045);} // 塌下快、疊上慢,崩塌看得見
  if(shake>0)shake=Math.max(0,shake-.55);
@@ -472,6 +480,7 @@ cv.addEventListener('pointerdown',e=>{
 save();fit();requestAnimationFrame(frame);
 window.__go=go;window.__insert=insert;window.__spin=spinReel;
 window.__testTriple=()=>{reels=[0,0,1];spunSet=[false,false,false];spinReel(2,false,0);}; // 強制:只轉右邊湊三連線
+window.__setAllZ=(z)=>{for(const b of coins){b.plugin.z=z;b.plugin.zt=z;b.plugin.zT=99999;b.plugin.massZ=-1;}};
 window.__testTripleAll=(sym)=>startAllSpin(1,[sym==null?2:sym,sym==null?2:sym,sym==null?2:sym]);
 window.__flyers=()=>flyers.map(f=>({stage:f.stage,t:f.t,x:Math.round(f.x),y:Math.round(f.y),r:Math.round(f.r)}));
 window.__state=()=>({coins:coins.length,boxes:boxes.length,flyers:flyers.length,rings:rings.length,tok:S.tok,tic:S.tic,
