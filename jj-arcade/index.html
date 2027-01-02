@@ -41,9 +41,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-actio
 <div id="stage">
 <div id="lobby"><div id="sign">✨ 投代幣・贏彩券・推落大獎 ✨</div><div id="grid">
 <div class="card" id="card"><div class="ic">🐬</div><div class="nm">海底推幣</div>
-<div class="ds">投幣先飛上天再掉下來<br>推板真的推幣堆<br>三轉盤連線送幣雨<br>推落獎盒 1000 彩券</div>
+<div class="ds">投幣先飛上天再掉下來<br>推板真的推幣堆<br>投哪邊那邊轉盤轉<br>❓三轉盤全轉獎勵加倍<br>推落獎盒 1000 彩券</div>
 <div class="cost">🪙 1 代幣 / 次</div></div>
-</div><div id="ver">v1.0.7</div></div>
+</div><div id="ver">v1.0.8</div></div>
 <canvas id="cv"></canvas><div id="toast"></div>
 </div>
 <div id="controls">
@@ -153,9 +153,9 @@ function coinDraw(x,y,r,gold,ang,sq,thick){
 const {Engine,Bodies,Body,Composite,Events,Sleeping}=Matter;
 const TOP=470,EDGE=950,PLATE_STROKE=42,PLATE_SPEED=0.03,FAIR=0.03;
 let engine,plate,coins=[],boxes=[],flyers=[],fallers=[],rings=[],shake=0,phase=0,playing=false,acc=0,lastT=0;
-const SYM=['🐬','🐚','🦀'],SYM_TIC=[40,20,30];
-let reels=[0,1,2],reelSpin=null,rainLeft=0,rainTimer=0;
-let leverCredits=0,leverAnim=0,leverDrag=null; // 投幣得拉桿次數
+const SYM=['🐬','🐚','🦀','❓'],SYM_TIC=[40,20,30,0];
+let reels=[0,1,2],reelSpins=[null,null,null],rainLeft=0,rainTimer=0;
+let spunSet=[false,false,false],pendingSpin=[0,0,0],bonusRound=false; // 投哪邊那邊轉,三邊集滿判連線,❓全轉加倍
 let insertQueue=[],insertTimer=0,edgeTimer=0; // 一幣一幣進、一幣一幣出
 function randZ(){const r=Math.random();return r<.16?0:r<.43?1:r<.70?2:r<.89?3:4;} // 堆疊高度隨機亂數0-4層
 let reelPos=[0,0,0],reelSpeed=[0,0,0];
@@ -168,7 +168,7 @@ function initMachine(){
  engine.positionIterations=12;engine.velocityIterations=10;
  plate=Bodies.rectangle(360,TOP,560,48,{isStatic:true,friction:.35});
  Composite.add(engine.world,[Bodies.rectangle(60,710,20,640,{isStatic:true}),Bodies.rectangle(660,710,20,640,{isStatic:true}),plate]);
- coins=[];boxes=[];flyers=[];fallers=[];rings=[];shake=0;phase=0;reelSpin=null;rainLeft=0;leverCredits=0;leverAnim=0;leverDrag=null;insertQueue=[];insertTimer=0;edgeTimer=0;
+ coins=[];boxes=[];flyers=[];fallers=[];rings=[];shake=0;phase=0;reelSpins=[null,null,null];reels=[0,1,2];reelPos=[0,0,0];reelSpeed=[0,0,0];spunSet=[false,false,false];pendingSpin=[0,0,0];bonusRound=false;rainLeft=0;insertQueue=[];insertTimer=0;edgeTimer=0;
  for(let r=0;r<11;r++)for(let c=0;c<17;c++){if(Math.random()<.03)continue;
   const cn=mkCoin(102+c*32+(r%2)*16+R(-1.5,1.5),TOP+132+r*28.5+R(-1.5,1.5));
   cn.plugin.z=randZ();cn.plugin.zt=cn.plugin.z;cn.plugin.zT=RI(60,240); // 每顆隨機層數,高低錯落
@@ -188,22 +188,36 @@ function launchCoin(x,free){
 function insert(x){
  if(!pay(1))return;
  insertQueue.push(x); // 一幣一幣出去,不一次噴
- leverCredits++;toast('🎰 拉桿亮了,拉下拉桿轉轉盤!');
+ const idx=x<265?0:x<455?1:2; // 投左左轉、投中中轉、投右右轉
+ spinReel(idx,false);
 }
-function pullLever(){
- if(leverCredits<=0){toast('先投幣,拉桿才會亮');return;}
- if(reelSpin){toast('轉盤轉動中,等它停');return;}
- leverCredits--;leverAnim=1;sfx('lever');setTimeout(()=>sfx('spring'),130);
- startReels();
+function rollSym(){return Math.random()<.08?3:RI(0,2);} // ❓低機率
+function spinReel(i,bonus){
+ if(reelSpins[i]||(bonusRound&&!bonus)){pendingSpin[i]++;return;}
+ reelSpins[i]={t:0,final:rollSym(),stopped:false,bounce:0,bonus:!!bonus,
+  start:Math.ceil(reelPos[i]),steps:bonus?16+i*6:18,dur:bonus?78+i*40:92};
 }
-function startReels(){
- const roll=Math.random();let final;
- if(roll<.14){const s=RI(0,2);final=[s,s,s];}
- else if(roll<.46){const s=RI(0,2);final=[s,s,RI(0,2)];if(final[2]===s)final[2]=(s+1)%3;final.sort(()=>Math.random()-.5);}
- else{final=[0,1,2].sort(()=>Math.random()-.5);}
- reelSpin={t:0,final,stopped:[false,false,false],bounce:[0,0,0],
-  start:[0,1,2].map(i=>Math.ceil(reelPos[i])),
-  steps:[16,22,28],dur:[78,118,158]};
+function evalLine(mult){
+ const f=reels;
+ if(f[0]===f[1]&&f[1]===f[2]&&f[0]!==3){toast('🎉 三連線 '+SYM[f[0]]+'！幣雨來了');winTickets(SYM_TIC[f[0]]*mult,true);rainLeft=14;}
+ else if(f.includes(3)&&mult>1){toast('❓ 特別獎勵 +'+20*mult+' 彩券');winTickets(20*mult,true);}
+ else if(f[0]===f[1]||f[1]===f[2]||f[0]===f[2]){toast('✨ 兩個一樣 +'+5*mult+' 彩券');winTickets(5*mult);}
+ spunSet=[false,false,false];
+}
+function reelStopped(i){
+ const rs=reelSpins[i];reelSpins[i]=null;
+ if(rs.bonus){ // ❓全轉:三個都停才判,獎勵加倍
+  if(reelSpins.every(r=>!r)){bonusRound=false;evalLine(2);
+   for(let j=0;j<3;j++)if(pendingSpin[j]>0){pendingSpin[j]--;spinReel(j,false);}}
+  return;}
+ if(rs.final===3){ // 轉到❓:三轉盤一起轉,加倍
+  toast('❓ ANY ? SPINS ALL 3！三轉盤全轉');
+  sfx('big');bonusRound=true;spunSet=[true,true,true];
+  for(let j=0;j<3;j++)if(!reelSpins[j])spinReel(j,true);
+  return;}
+ spunSet[i]=true;
+ if(spunSet.every(v=>v))evalLine(1); // 三邊都轉過集滿判連線
+ else if(pendingSpin[i]>0){pendingSpin[i]--;spinReel(i,false);}
 }
 function stepPhysics(){
  phase+=PLATE_SPEED;
@@ -291,24 +305,17 @@ function stepPhysics(){
  if(rainLeft>0){if(--rainTimer<=0&&!flyers.length){rainTimer=34;rainLeft--;launchCoin(R(130,590),true);sfx('clink');}} // 幣雨也一顆一顆下
  // house refill keeps pile alive
  if(coins.length<150&&!flyers.length&&Math.random()<.012)launchCoin(R(130,590),true);
- // 拉桿彈回
- if(leverAnim>0)leverAnim=Math.max(0,leverAnim-.028);
- // reels:加速滾動->減速->一個一個停下定格
- if(reelSpin){const rs=reelSpin;rs.t++;
-  for(let i=0;i<3;i++){
-   if(rs.bounce[i]>0)rs.bounce[i]=Math.max(0,rs.bounce[i]-.06);
-   if(rs.stopped[i]){reelSpeed[i]=0;continue;}
-   const p=Math.min(1,rs.t/rs.dur[i]);
-   const e=p*p*(3-2*p); // smoothstep:慢->快->慢
-   const pos=rs.start[i]+rs.steps[i]*e;
-   reelSpeed[i]=pos-reelPos[i];reelPos[i]=pos;
-   if(Math.floor(pos)!==Math.floor(pos-reelSpeed[i])&&reelSpeed[i]>.12)sfx('spin');
-   if(p>=1){rs.stopped[i]=true;reels[i]=rs.final[i];reelPos[i]=rs.start[i]+rs.steps[i];
-    reelSpeed[i]=0;rs.bounce[i]=1;sfx('reelstop');}}
-  if(rs.t>=rs.dur[2]+14){const f=rs.final;reelSpin=null;
-   if(f[0]===f[1]&&f[1]===f[2]){toast('🎉 三連線 '+SYM[f[0]]+'！幣雨來了');winTickets(SYM_TIC[f[0]],true);rainLeft=14;}
-   else if(f[0]===f[1]||f[1]===f[2]||f[0]===f[2]){toast('✨ 兩個一樣 +5 彩券');winTickets(5);}
-  }}
+ // 轉盤:投哪邊那邊轉,加速滾動->減速->停下定格
+ for(let i=0;i<3;i++){const rs=reelSpins[i];if(!rs)continue;rs.t++;
+  if(rs.bounce>0)rs.bounce=Math.max(0,rs.bounce-.06);
+  const p=Math.min(1,rs.t/rs.dur);
+  const e=p*p*(3-2*p);
+  const pos=rs.start+rs.steps*e;
+  reelSpeed[i]=pos-reelPos[i];reelPos[i]=pos;
+  if(Math.floor(pos)!==Math.floor(pos-reelSpeed[i])&&reelSpeed[i]>.12)sfx('spin');
+  if(p>=1&&!rs.stopped){rs.stopped=true;reels[i]=rs.final;reelPos[i]=rs.start+rs.steps;
+   reelSpeed[i]=0;rs.bounce=1;sfx('reelstop');
+   const done=rs;setTimeout(()=>{if(reelSpins[i]===done)reelStopped(i);},220);}}
  fallers=fallers.filter(f=>{f.vy+=.85;f.y+=f.vy;f.x+=(f.vx||0);f.ang+=(f.va||.15);return f.y<H+60;});
 }
 function draw(){
@@ -320,20 +327,20 @@ function draw(){
   ctx.beginPath();ctx.arc(18+i*(W-36)/23,16,7,0,7);ctx.fill();
   ctx.beginPath();ctx.arc(18+i*(W-36)/23,H-14,7,0,7);ctx.fill();}
  rr(36,34,W-72,86,18);ctx.fillStyle='#0009';ctx.fill();ctx.strokeStyle='#ffd166';ctx.lineWidth=3;ctx.stroke();
- txt('🐬 海底推幣',W/2,72,44,'#ffe259');txt('ANY ❓ SPINS ALL 3 ・ 三個一樣送幣雨',W/2,106,20,'#9be7ff');
+ txt('🐬 海底推幣',W/2,72,44,'#ffe259');txt('投哪邊那邊轉 ・ ❓ SPINS ALL 3 獎勵加倍',W/2,106,20,'#9be7ff');
  txt('🎟️ 彩券 '+S.tic,120,146,22,'#ffd166');txt('🪙 代幣 '+S.tok,W-120,146,22,'#ffd166');
  txt('🪸',72,250,42);txt('🐠',648,310,40);txt('🫧',100,380,28);txt('🫧',628,215,24);
  for(let i=0;i<3;i++){const x=145+i*160;
   ctx.beginPath();ctx.arc(x,300,72,0,7);ctx.fillStyle='#e1f5fe';ctx.fill();
   ctx.save();ctx.beginPath();ctx.arc(x,300,66,0,7);ctx.clip();
   const pos=reelPos[i],sp=Math.abs(reelSpeed[i]||0);
-  const bounce=reelSpin?reelSpin.bounce[i]:0;
+  const bounce=reelSpins[i]?reelSpins[i].bounce:0;
   const yOff=Math.sin(bounce*Math.PI*2)*7*bounce; // 停下定格彈跳
   for(let k=Math.floor(pos)-1;k<=Math.floor(pos)+1;k++){
    let sym;
-   if(reelSpin&&k>=reelSpin.start[i]+reelSpin.steps[i])sym=reelSpin.final[i];
-   else if(!reelSpin&&k===Math.round(pos))sym=reels[i];
-   else sym=((k*7+i*3)%3+3)%3;
+   if(reelSpins[i]&&k>=reelSpins[i].start+reelSpins[i].steps)sym=reelSpins[i].final;
+   else if(!reelSpins[i]&&k===Math.round(pos))sym=reels[i];
+   else sym=((k*7+i*3)%4+4)%4;
    const yy=302+(k-pos)*118+yOff;
    if(sp>.22){ctx.save();ctx.globalAlpha=.28; // 高速模糊殘影
     txt(SYM[sym],x,yy-sp*26,74);txt(SYM[sym],x,yy+sp*26,74);ctx.restore();}
@@ -342,34 +349,9 @@ function draw(){
    for(let j=-2;j<=2;j++)ctx.fillRect(x+j*26-3,238,6,128);ctx.restore();} // 滾動速度線
   ctx.restore();
   ctx.beginPath();ctx.arc(x,300,72,0,7);
-  ctx.lineWidth=10;ctx.strokeStyle=['#ff7043','#26a69a','#ab47bc'][i];ctx.stroke();}
+  ctx.lineWidth=10;ctx.strokeStyle=bonusRound?'#ffd700':['#ff7043','#26a69a','#ab47bc'][i];ctx.stroke();
+  ctx.beginPath();ctx.arc(x,388,9,0,7);ctx.fillStyle=spunSet[i]?'#ffd700':'#ffffff44';ctx.fill();} // 集滿三邊判連線
  txt('🐬🐬🐬=40　🐚🐚🐚=20　🦀🦀🦀=30',305,408,22,'#ffe082');
- // 拉桿(照賭城拉霸:繞底部軸心往下拉縮短,放開彈回)
- {const px=648,py=398;
-  let k=0;
-  if(leverDrag)k=Math.min(1,leverDrag.px/92);
-  else if(leverAnim>0)k=Math.sin((1-leverAnim)*Math.PI);
-  const lit=leverCredits>0&&!reelSpin;
-  rr(px-34,196,68,222,30);ctx.fillStyle='#0007';ctx.fill();
-  ctx.strokeStyle=lit?'#ffd700':'#546e7a';ctx.lineWidth=lit?4:2;ctx.stroke();
-  ctx.strokeStyle='#37474f';ctx.lineWidth=10;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(px,py-150);ctx.lineTo(px,py);ctx.stroke();
-  const kx=px+k*12,ky=py-150*(1-.42*k);
-  ctx.strokeStyle='#cfd8dc';ctx.lineWidth=13;
-  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(kx,ky);ctx.stroke();
-  if(lit){ctx.save();const hg=ctx.createRadialGradient(kx,ky,8,kx,ky,58);
-   hg.addColorStop(0,'rgba(255,215,0,'+(.45+.3*Math.sin(performance.now()/130))+')');
-   hg.addColorStop(1,'rgba(255,215,0,0)');ctx.fillStyle=hg;
-   ctx.beginPath();ctx.arc(kx,ky,58,0,7);ctx.fill();ctx.restore();}
-  const bg=ctx.createRadialGradient(kx-9,ky-10,4,kx,ky,28);
-  bg.addColorStop(0,lit?'#ff8a80':'#b0bec5');bg.addColorStop(1,lit?'#c62828':'#546e7a');
-  ctx.fillStyle=bg;ctx.beginPath();ctx.arc(kx,ky,27,0,7);ctx.fill();
-  ctx.strokeStyle='#37474f';ctx.lineWidth=3;ctx.stroke();
-  ctx.fillStyle='#455a64';ctx.beginPath();ctx.arc(px,py,17,0,7);ctx.fill();
-  ctx.strokeStyle='#cfd8dc';ctx.lineWidth=3;ctx.stroke();
-  txt('拉桿',px,182,24,lit?'#ffd700':'#90a4ae');
-  if(leverCredits>0){ctx.fillStyle='#ff5e9c';ctx.beginPath();ctx.arc(px+30,212,17,0,7);ctx.fill();
-   txt(''+leverCredits,px+30,213,20,'#fff');}}
  rr(90,428,540,34,8);ctx.fillStyle='#9ccc65';ctx.fill();
  for(let i=0;i<16;i++)coinDraw(120+i*32,445,13,i%3===0,i);
  // platform
@@ -454,23 +436,13 @@ function cvPos(e){const r=cv.getBoundingClientRect();
         y:(e.clientY-r.top-(r.height-H*s)/2)/s};}
 cv.addEventListener('pointerdown',e=>{
  if(!playing)return;const p=cvPos(e);
- if(p.x>588&&p.y>170&&p.y<465){leverDrag={startY:p.y,px:0};
-  try{cv.setPointerCapture(e.pointerId)}catch(err){}return;}
  const slot=[170,360,550].reduce((a,b)=>Math.abs(b-p.x)<Math.abs(a-p.x)?b:a);
- insert(slot);});
-cv.addEventListener('pointermove',e=>{
- if(!leverDrag)return;const p=cvPos(e);
- leverDrag.px=Math.min(92,Math.max(0,(p.y-leverDrag.startY)*0.72));}); // 阻力感
-function leverEnd(){
- if(!leverDrag)return;const px=leverDrag.px;leverDrag=null;
- if(px>=52||px<=8)pullLever();} // 拉夠深或輕點都拉,中間放開彈回不算
-cv.addEventListener('pointerup',leverEnd);
-cv.addEventListener('pointercancel',leverEnd);
+ insert(slot);}); // 點哪邊投哪邊,那邊轉盤直接轉
 save();fit();requestAnimationFrame(frame);
-window.__go=go;window.__insert=insert;window.__pull=pullLever;
+window.__go=go;window.__insert=insert;window.__spin=spinReel;
 window.__flyers=()=>flyers.map(f=>({stage:f.stage,t:f.t,x:Math.round(f.x),y:Math.round(f.y),r:Math.round(f.r)}));
 window.__state=()=>({coins:coins.length,boxes:boxes.length,flyers:flyers.length,rings:rings.length,tok:S.tok,tic:S.tic,
- awake:coins.filter(b=>!b.isSleeping).length,leverCredits,spinning:!!reelSpin,
+ awake:coins.filter(b=>!b.isSleeping).length,reels:[...reels],spinning:reelSpins.map(r=>!!r),spunSet:[...spunSet],bonusRound,
  frontY:coins.length?Math.max(...coins.map(b=>b.position.y)):0,queue:insertQueue.length,rainLeft,zHist:[0,1,2,3,4].map(z=>coins.filter(b=>Math.round(b.plugin.z||0)===z).length)});
 if(location.hash==='#play')go();
 </script>
