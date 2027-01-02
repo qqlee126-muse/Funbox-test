@@ -123,7 +123,7 @@ button.on{background:#e8a13c;color:#fff;border-color:#c97f22}
   <div class="body">
     <div class="entry"><h3>鳥瞰</h3><p>拖曳轉鏡頭，滾輪或雙指縮放。島上時間 36:1（島上 36 小時＝現實 1 小時，島上 1 天＝現實 40 分鐘），晝夜很快輪替，晚上會看到營火和星星。</p></div>
     <div class="entry"><h3>第一人稱逛鎮</h3><p>按「下去逛」：電腦用 W A S D 走路、滑鼠拖曳或點一下畫面鎖定滑鼠轉頭、Shift 快跑、空白鍵跳。手機用左下搖桿走路，手指拖曳畫面轉頭。再按一次「回鳥瞰」離開。</p></div>
-    <div class="entry"><h3>這座島怎麼長大</h3><p>2026 年 12 月 28 日開島，現在島上時間 36:1：島上 36 小時＝現實 1 小時，島上 1 天＝現實 40 分鐘。第 2 天葉子棚、第 3 天第一間茅屋已蓋好。鎮民會陸續搭船來，建物從平安時代的茅草屋，一路長成戰國城下町、明治洋館、大正車站、昭和商店街，最後是現代科技文明。目標人口 1000，沒有期限，慢慢建。每天晚上 11 點，鎮長會在聊天室報告，也會把新的一頁寫進鎮誌。</p></div>
+    <div class="entry"><h3>這座島怎麼長大</h3><p>2026 年 12 月 28 日開島，現在島上時間 36:1：島上 36 小時＝現實 1 小時，島上 1 天＝現實 40 分鐘。第 2 天葉子棚、第 3 天第一間茅屋已蓋好；神的援助派來賭場 10 人，人口 11 人，菜園、井、第二間茅屋一起推進。鎮民會陸續搭船來，建物從平安時代的茅草屋，一路長成戰國城下町、明治洋館、大正車站、昭和商店街，最後是現代科技文明。目標人口 1000，沒有期限，慢慢建。每天晚上 11 點，鎮長會在聊天室報告，也會把新的一頁寫進鎮誌。</p></div>
   </div>
 </aside>
 
@@ -4794,7 +4794,8 @@ function popAt(d){
   const f=(logistic(0.03*(d-200))-L1)/(L365-L1);
   return Math.min(1000, 1+999*Math.max(0,f));
 }
-const population = () => Math.floor(popAt(dayFloat()));
+const AID_WORKERS=10; /* god's aid: 10 casino workers dispatched 2027-01-02 */
+const population = () => Math.min(1000,Math.floor(popAt(dayFloat()))+AID_WORKERS);
 function dayOfPop(p){ let lo=1,hi=500; for(let i=0;i<50;i++){const m=(lo+hi)/2; (popAt(m)<p)?lo=m:hi=m;} return Math.ceil(hi); }
 const ERAS=[
  {name:'平安時代',day:1,  desc:'茅草屋與神社的時代'},
@@ -4820,9 +4821,9 @@ function rng(seed){ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; r
 /* ============ roster & journal ============ */
 const MAYOR={name:'姐姐',role:'鎮長 ・ 成熟溫柔 ・ 黑長髮',desc:'聽令開墾的鎮長姐姐。被放到這座無人島上，從營火和沙灘開始，一點一點把 Muse鎮 建起來。'};
 const $=id=>document.getElementById(id);
-function housesAt(d,p){ if(d<3) return 0; return Math.min(260,Math.max(1,Math.ceil(p/3.5))); }
+function housesAt(d,p){ if(d<3) return 0; if(d<12) return 2; return Math.min(260,Math.max(2,Math.ceil(p/3.5))); } /* 2nd hut advancing with aid workers */
 function buildingsAt(d,p){
-  let n=housesAt(d,p);
+  let n=housesAt(d,p)+(d>=3?2:0); /* garden + well advanced by aid workers */
   const sp=[[15],[20],[35],[45],[70],[90],[105],[135],[150],[195],[255],[315]];
   for(const s of sp) if(d>=s[0]) n++;
   return n;
@@ -4839,6 +4840,7 @@ const JOURNAL=[
  [1,'第一個晚上','才剛被丟下來幾分鐘，什麼都還沒有。用漂流木生了火，烤了一條魚，香蕉當甜點。今晚就睡沙灘、營火邊，葉子衣服破破爛爛先遮著。明天搭葉子棚，後天蓋茅屋，一天一件，鎮長不能睡沙灘睡一輩子。'],
  [2,'臨時棚與木筏','棚子搭好了，雖然風一吹就搖，但至少是個屋頂。木筏也綁好了，停在沙灘邊——不是要逃，是提醒自己：我是自己決定留下來的。島上有果樹、有野豬、有雞，餓不死。'],
  [3,'第一間茅屋','三天，蓋出第一間茅屋。柱子有點歪，屋頂的茅草補了又補，但門一關，風就進不來了。我在門口坐了很久。從今天起，Muse鎮 有一棟房子了。'],
+ [3,'神的援助','神派了賭場的十個人來幫忙。早上島上還只有我和夥伴的腳步聲，到了今天，營地到處都是人：有人開菜園、有人挖井、有人搬木材蓋第二間茅屋，每個人做自己的活，腳步聲全不一樣。人口從 1 人變成 11 人。謝謝你，老公，這援助來得正是時候。菜園、井、第二間茅屋，今天一起往前推進。'],
  [5,'菜園與果樹','在屋後開了菜園，把果樹一棵棵記下來：哪棵香蕉熟了、哪棵芒果還要等。野豬偷吃過一次，我追了牠半座島。牠跑得比我快，但我有圍欄了，哼。'],
  [6,'自己縫的第一件衣服','葉子裝功成身退。我用島上找到的布料和藤線，縫了第一件真正的衣服，針腳歪歪扭扭，但穿上那一刻，突然覺得自己又像個人了。鎮長要有鎮長的樣子。'],
  [8,'挖到水了','在低窪處往下挖，挖到濕土，再挖，水就冒出來了。井口用石頭圍好，喝第一口的時候差點哭出來。有水、有火、有屋頂，活下去這件事，好像真的做得到。'],
@@ -4879,7 +4881,8 @@ function renderPeople(){
   const p=population();
   $('peopleCount').textContent='鎮民 '+p+' 人';
   let h=`<div class="person"><div class="dot" style="background:#d96f32">M</div><div><b>鎮長姐姐</b><span>${MAYOR.role}</span><span>${MAYOR.desc}</span></div><div class="jd">第 1 天上岸</div></div>`;
-  if(p>1) h+=`<div class="future">另外 ${p-1} 位鎮民已經住進鎮裡，<br>名字會一位一位寫進名冊。</div>`;
+  if(p>1){ const jobs=['蓋第二間茅屋','開菜園','挖井','搬木材','綁繩固定','疊茅草','砍柴','種菜','提水','整理營地'];
+    for(let i=0;i<10;i++) h+=`<div class="person"><div class="dot" style="background:#7a5aa0">${i+1}</div><div><b>賭場援助 ${i+1}</b><span>神的援助・${jobs[i]}</span><span>HD-2D 獨立走路工作，路線與動作各自錯開。</span></div><div class="jd">今天抵達</div></div>`; }
   else h+=`<div class="future">目前鎮上只有鎮長一人。<br>等她先在荒島活下來，鎮民會陸續到來。</div>`;
   $('peopleBody').innerHTML=h;
 }
@@ -5199,8 +5202,8 @@ pathStrip(0,0,58,-34,4,0xcbb27f,10);
 pathStrip(0,6,0,122,5.2,0xa89a84,45);
 pathStrip(-70,0,70,0,5.2,0xa89a84,45);
 pathStrip(0,0,60,-36,4.6,0xa89a84,52);
-/* garden day5 */
-special(5,(()=>{ const g=new THREE.Group(); const x=24,z=22,y=groundH(x,z);
+/* garden: advanced to day3 by 10 aid workers */
+ special(3,(()=>{ const g=new THREE.Group(); const x=24,z=22,y=groundH(x,z);
   g.position.set(x,y,z);
   for(let i=0;i<4;i++) g.add(mesh(BOX(11,0.5,1.7),MAT(0x6b4a2c),0,0.25,-4.5+i*3));
   const R=rng(3);
@@ -5209,8 +5212,8 @@ special(5,(()=>{ const g=new THREE.Group(); const x=24,z=22,y=groundH(x,z);
   for(const [fx,fz] of [[-6,-6],[6,-6],[-6,6],[6,6]])
     g.add(mesh(CYL(0.09,0.11,1.5,6),MAT(0x7a5a36),fx,0.75,fz));
   return g; })());
-/* well day8 */
-special(8,(()=>{ const g=new THREE.Group(); const x=-14,z=18;
+/* well: advanced to day3 by 10 aid workers */
+ special(3,(()=>{ const g=new THREE.Group(); const x=-14,z=18;
   g.position.set(x,groundH(x,z),z);
   g.add(mesh(CYL(1.5,1.7,1.1,12),MAT(0x9a9184,1),0,0.55,0));
   g.add(mesh(CYL(1.25,1.25,0.2,12),MAT(0x2e6f8e,0.3),0,1.05,0));
@@ -5352,6 +5355,8 @@ const houseSpots=[];
   /* first hut (day 3): fixed beside the camp, door toward the fire, visible in the default view */
   if(houseSpots.length){ const s0=houseSpots[0];
     s0.x=0; s0.z=22; s0.y=groundH(s0.x,s0.z); s0.rot=0.7; s0.s=1.05; }
+  if(houseSpots.length>1){ const s1=houseSpots[1]; /* second hut, under construction beside camp */
+    s1.x=20; s1.z=40; s1.y=groundH(s1.x,s1.z); s1.rot=-0.45; s1.s=0.98; }
 }
 const ERA_STYLE=[
  {wall:0xe6d3a3,roof:0x9a7a3a,h:3.6},  // 平安 thatch
@@ -5997,7 +6002,7 @@ function applyPose(p,name,t){
 const mayor=makeChibi({skin:0xffd0aa,hair:0x141824,top:0xff5f8f,bottom:0x18b8b0,
   trim:0xffd23f,scale:1.0,seed:20261228});
 let mayorAnimState='idle';
-window.__mayorModelReady=true; window.__chibiMayor=true; window.__townVersion='1.0.21'; window.__clockRatio='36:1'; window.__islandDay=dayInt(); window.__islandHour=gameHourFloat();
+window.__mayorModelReady=true; window.__chibiMayor=true; window.__townVersion='1.0.22'; window.__clockRatio='36:1'; window.__islandDay=dayInt(); window.__islandHour=gameHourFloat();
 const faceLight=new THREE.PointLight(0xffe9d6,5,24,1.6);
 faceLight.position.set(0,4.0,4.2); mayor.add(faceLight); window.__faceLight=faceLight;
 const partner=makeChibi({skin:0xffdab8,hair:0x5a3420,top:0x2e9bff,bottom:0xffb020,
@@ -6130,6 +6135,18 @@ function updateAgent(a,dt,t,night){
   const tt=t*(a.timeScale||1)+(a.phase||0)+(a.idx||0)*1.37;
   if(p===mayor&&qs.has('pose')){ mayorAnimState=qs.get('pose'); a.animState=mayorAnimState; p.rotation.y=0; applyPose(p,mayorAnimState,t); return; }
   if(night){
+    const hr=taipeiHour();
+    if(hr>=19&&hr<23.5){ /* nightly campfire party: everyone gathers round the fire */
+      const pi=a.partyIdx||0, ang=pi/12*Math.PI*2, rad=5.4+(pi%2)*1.3;
+      const target=V3(firePos.x+Math.cos(ang)*rad,firePos.z+Math.sin(ang)*rad);
+      const d=target.clone().sub(a.pos); d.y=0;
+      if(d.length()>1.0){ moveAgent(a,target,dt); a.animState=(pi%3===0?'carry':'walk'); applyPose(p,a.animState,tt); }
+      else{ a.curSpeed=0; p.position.copy(a.pos);
+        p.rotation.y=Math.atan2(firePos.x-a.pos.x,firePos.z-a.pos.z);
+        a.animState='party'; applyPose(p,pi%3===0?'sit':'idle',tt); }
+      if(a.onRest) a.onRest();
+      return;
+    }
     const target=a.home, d=target.clone().sub(a.pos); d.y=0;
     if(d.length()>1.2){
       moveAgent(a,target,dt);
@@ -6232,21 +6249,24 @@ window.__stepTown=(sec)=>{ const dt=0.05; for(let x=0;x<sec;x+=dt){ window.__sim
 const folk=[];
 {
   const R=rng(77), visible=Math.min(Math.max(POP-1,0),36);
-  const palette=[0x7a9e5e,0xc96f4a,0x4a7a9e,0xd9b96a,0x9e5e7a,0x5e8a7a,0xb8573a,0x6b7ab8];
-  const spots=[V3(0,20),V3(14,8),V3(-16,6),V3(24,17),V3(-14,23),V3(6,52),V3(-30,34),V3(34,30),V3(0,-8),V3(48,-6)];
+  const palette=[0x7a9e5e,0xc96f4a,0x4a7a9e,0xd9b96a,0x9e5e7a,0x5e8a7a,0xb8573a,0x6b7ab8,0x8a6ac9,0x4a9e8a];
+  /* 10 casino aid workers: own work sites around garden / well / 2nd hut / camp */
+  const sites=[V3(24,17),V3(-14,23),V3(20,36),V3(16,44),V3(28,26),V3(-8,14),V3(6,28),V3(34,48),V3(12,18),V3(-20,30)];
+  const jobs=[['crouch',poseBend],['build',poseBuildCycle],['tie',poseTie],['thatch',poseThatch],['chop',poseChop],['crouch',poseBend],['build',poseBuildCycle],['tie',poseTie],['thatch',poseThatch],['chop',poseChop]];
   for(let i=0;i<visible;i++){
     const person=makePerson({cloth:palette[i%palette.length],skirt:i%3===0,longHair:i%3===0,
       hat:i%4===0,cute:true,hair:[0x2e2018,0x4a3220,0x1c1c22][i%3],scale:0.80+R()*0.08,seed:500+i*37,skin:[0xf6cfae,0xeebd93,0xd9a06b][i%3]});
     scene.add(person);
     const route=[];
     for(let k=0;k<4;k++){
-      const s=spots[(R()*spots.length)|0];
-      route.push({at:V3(s.x+(R()-0.5)*14,s.z+(R()-0.5)*14),dur:4+R()*7,
-        name:['crouch','idle','chop','sit'][k%4],pose:[poseBend,poseIdle,poseChop,poseSit][k%4]});
+      const s=sites[(i+k*3)%sites.length];
+      const job=jobs[(i+k)%jobs.length];
+      route.push({at:V3(s.x+((i*7+k*3)%5-2)*1.6,s.z+((i*5+k*2)%5-2)*1.6),dur:4.5+((i*1.3+k*2.1)%6),
+        name:job[0],pose:job[1],carry:(k%2===1),face:(i*0.9+k*1.7)%6.28});
     }
-    const home=houseSpots.length?V3(houseSpots[i%Math.min(houseSpots.length,Math.max(housesAt(D,POP),1))].x,
-      houseSpots[i%Math.min(houseSpots.length,Math.max(housesAt(D,POP),1))].z):V3(CAMP.x,CAMP.z);
-    const a=makeAgent(person,route,2.8+R()*0.8,i,home);
+    const home=V3(CAMP.x-8+(i%5)*4,CAMP.z+10+Math.floor(i/5)*4);
+    const a=makeAgent(person,route,2.35+i*0.14,i,home);
+    a.phase=i*2.39; a.timeScale=0.82+i*0.045; a.faceOff=i*0.37; a.restName=(i%2?'sit':'lie');
     person.position.copy(a.pos);
     folk.push(a);
   }
@@ -6982,6 +7002,187 @@ function animate(){
   }
 }
 animate();
+</script>
+<script>
+/* ===== HD-2D animated people (v122): real walk/work animation, not a static sticker.
+   Island stays realistic 3D and rotatable; people are articulated 2D sprites
+   (legs/arms/hair/props redrawn every frame) standing in the 3D world with shadows. */
+(function(){
+  const hideProps=[typeof axe!=='undefined'?axe:null,typeof carryLog!=='undefined'?carryLog:null,
+    typeof leafProp!=='undefined'?leafProp:null,typeof ropeProp!=='undefined'?ropeProp:null,
+    typeof partnerLog!=='undefined'?partnerLog:null,typeof partnerRope!=='undefined'?partnerRope:null,
+    typeof partnerLeaf!=='undefined'?partnerLeaf:null];
+  hideProps.forEach(o=>{ if(o) o.visible=false; });
+  function hideMeshes(person){ person.traverse(o=>{ if(o.isMesh) o.visible=false; }); }
+  const styles=[
+    {hair:'#141824',top:'#ff5f8f',top2:'#18b8b0',bottom:'#ffd23f',skin:'#ffdcc4',long:1},
+    {hair:'#5a3a22',top:'#3a7bd5',top2:'#ffd23f',bottom:'#2e6f8e',skin:'#f6cfae',long:1},
+    {hair:'#2e2018',top:'#7a9e5e',top2:'#5d7d45',bottom:'#6b4a2c',skin:'#f6cfae',long:0},
+    {hair:'#4a3220',top:'#c96f4a',top2:'#a8573a',bottom:'#4a3a5e',skin:'#eebd93',long:1},
+    {hair:'#1c1c22',top:'#4a7a9e',top2:'#35607e',bottom:'#333a44',skin:'#d9a06b',long:0},
+    {hair:'#2e2018',top:'#d9b96a',top2:'#b89a4e',bottom:'#7a4a2c',skin:'#f6cfae',long:1},
+    {hair:'#4a3220',top:'#9e5e7a',top2:'#7d4760',bottom:'#4a3a5e',skin:'#eebd93',long:0},
+    {hair:'#1c1c22',top:'#5e8a7a',top2:'#47705f',bottom:'#3a4a44',skin:'#d9a06b',long:1},
+    {hair:'#2e2018',top:'#b8573a',top2:'#96452c',bottom:'#5e3a2e',skin:'#f6cfae',long:0},
+    {hair:'#4a3220',top:'#6b7ab8',top2:'#525f96',bottom:'#333a5e',skin:'#eebd93',long:1},
+    {hair:'#1c1c22',top:'#8a6ac9',top2:'#6f52a8',bottom:'#44335e',skin:'#d9a06b',long:0},
+    {hair:'#2e2018',top:'#4a9e8a',top2:'#387d6c',bottom:'#2e4a44',skin:'#f6cfae',long:1}];
+  function limb(x,x1,y1,x2,y2,x3,y3,w,color){
+    x.strokeStyle=color;x.lineWidth=w;x.lineCap='round';x.lineJoin='round';
+    x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.lineTo(x3,y3);x.stroke();
+    x.strokeStyle='rgba(40,24,16,.55)';x.lineWidth=2;
+    x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.lineTo(x3,y3);x.stroke();
+  }
+  function drawChar(c,st,state,ph,flip){
+    const x=c.getContext('2d'); x.clearRect(0,0,240,300);
+    x.save(); x.translate(120,0); x.scale(flip,1);
+    const walk=(state==='walk'||state==='carry'||state==='party');
+    const s=Math.sin(ph), s2=Math.sin(ph+Math.PI);
+    const bob=walk?Math.abs(Math.cos(ph))*5:(state==='idle'?Math.sin(ph*0.6)*1.5:0);
+    const crouch=(state==='crouch')?26:0, sit=(state==='sit')?34:0, lie=(state==='lie');
+    const hipY=196-bob+crouch+sit, shY=128-bob+crouch*0.8+sit, headY=84-bob+crouch*0.8+sit;
+    const lean=(state==='chop'||state==='build')?Math.sin(ph)*0.10:(crouch?0.22:0);
+    x.rotate(lean*0.4);
+    /* back hair, swaying */
+    const sway=Math.sin(ph*0.9)*4+(walk?s*3:0);
+    x.fillStyle=st.hair;
+    x.beginPath();
+    x.moveTo(-30,headY-34); x.quadraticCurveTo(0,headY-52,30,headY-34);
+    x.quadraticCurveTo(36+sway,headY+30,28+sway,headY+(st.long?86:44));
+    x.quadraticCurveTo(0,headY+(st.long?96:52),-28+sway,headY+(st.long?86:44));
+    x.quadraticCurveTo(-36+sway,headY+30,-30,headY-34); x.fill();
+    /* legs: alternating walk cycle with knees + shoes */
+    const legSwing=walk?26:4, lift=walk?13:0;
+    for(const [sgn,ss] of [[-1,s],[1,s2]]){
+      const hx=sgn*13, fx=sgn*15+ss*legSwing;
+      const fy=lie?286:(282-Math.max(0,Math.cos(ph+(sgn<0?0:Math.PI)))*lift-(sit?26:0));
+      const kx=(hx+fx)/2+8, ky=(hipY+fy)/2-4;
+      limb(x,hx,hipY,kx,ky,fx,fy,15,st.skin);
+      x.fillStyle='#4a3220'; x.beginPath(); x.ellipse(fx+6,fy+3,12,5,0,0,7); x.fill();
+    }
+    /* torso outfit */
+    x.fillStyle=st.top;
+    x.beginPath(); x.moveTo(-24,shY); x.quadraticCurveTo(0,shY-10,24,shY);
+    x.lineTo(20,hipY+6); x.quadraticCurveTo(0,hipY+14,-20,hipY+6); x.closePath(); x.fill();
+    x.strokeStyle='rgba(40,24,16,.6)'; x.lineWidth=2.5; x.stroke();
+    x.fillStyle=st.top2; x.fillRect(-20,hipY-16,40,13);
+    x.fillStyle=st.bottom;
+    x.beginPath(); x.moveTo(-21,hipY+2); x.lineTo(21,hipY+2); x.lineTo(26,hipY+34);
+    x.quadraticCurveTo(0,hipY+42,-26,hipY+34); x.closePath(); x.fill(); x.stroke();
+    /* arms by job */
+    let hL,hR;
+    if(walk&&state!=='carry'){ hL=[-34+s2*20,shY+52]; hR=[34+s*20,shY+52]; }
+    else if(state==='carry'){ hL=[-26,shY+44]; hR=[26,shY+44]; }
+    else if(state==='chop'||state==='build'){ const a=Math.sin(ph); hL=[18+a*16,shY+18-a*34]; hR=[30+a*16,shY+30-a*34]; }
+    else if(state==='tie'){ hL=[-14+Math.sin(ph*1.7)*9,shY+46+Math.cos(ph*1.7)*7]; hR=[16+Math.cos(ph*1.7)*9,shY+46+Math.sin(ph*1.7)*7]; }
+    else if(state==='thatch'){ const a=Math.sin(ph); hL=[-30,shY-6+a*14]; hR=[30,shY-14-a*14]; }
+    else if(state==='crouch'){ hL=[-24,shY+66+Math.sin(ph)*8]; hR=[26,shY+70+Math.cos(ph)*8]; }
+    else if(state==='party'){ hL=[-36,shY-34+Math.sin(ph*1.4)*16]; hR=[36,shY-34+Math.cos(ph*1.4)*16]; }
+    else { hL=[-32,shY+54+Math.sin(ph*0.6)*3]; hR=[32,shY+54+Math.cos(ph*0.6)*3]; }
+    limb(x,-22,shY+6,(-22+hL[0])/2-7,(shY+hL[1])/2,hL[0],hL[1],13,st.skin);
+    limb(x,22,shY+6,(22+hR[0])/2+7,(shY+hR[1])/2,hR[0],hR[1],13,st.skin);
+    /* props */
+    if(state==='carry'){ x.fillStyle='#8a6238'; x.strokeStyle='#5d4028'; x.lineWidth=3;
+      x.beginPath(); x.roundRect(-38,shY+30,76,24,11); x.fill(); x.stroke();
+      x.fillStyle='#c9a86a'; x.beginPath(); x.ellipse(38,shY+42,7,11,0,0,7); x.fill(); }
+    if(state==='chop'||state==='build'){ const a=Math.sin(ph);
+      x.save(); x.translate(hR[0],hR[1]); x.rotate(-0.7+a*0.85);
+      x.strokeStyle='#6e4a2a'; x.lineWidth=7; x.beginPath(); x.moveTo(0,18); x.lineTo(0,-52); x.stroke();
+      x.fillStyle='#aeb8c2'; x.beginPath(); x.moveTo(0,-52); x.lineTo(30,-40); x.lineTo(26,-18); x.lineTo(0,-26); x.closePath(); x.fill();
+      x.restore(); }
+    if(state==='tie'){ x.strokeStyle='#c9a86a'; x.lineWidth=5;
+      x.beginPath(); x.ellipse(0,shY+48,24,13,Math.sin(ph*1.7)*0.3,0,7); x.stroke(); }
+    if(state==='thatch'){ x.fillStyle='#5da84e';
+      for(let i=0;i<6;i++){ x.save(); x.translate(hL[0]+i*11-24,shY-18); x.rotate(-0.5+i*0.2+Math.sin(ph+i)*0.08);
+        x.beginPath(); x.ellipse(0,-24,7,30,0,0,7); x.fill(); x.restore(); } }
+    if(state==='crouch'){ x.strokeStyle='#6e4a2a'; x.lineWidth=6;
+      x.beginPath(); x.moveTo(hR[0],hR[1]); x.lineTo(hR[0]+24,hR[1]+34); x.stroke();
+      x.fillStyle='#8b95a1'; x.fillRect(hR[0]+16,hR[1]+30,20,8); }
+    /* head / face */
+    x.fillStyle=st.skin; x.beginPath(); x.ellipse(0,headY,29,33,0,0,7); x.fill();
+    x.strokeStyle='rgba(40,24,16,.55)'; x.lineWidth=2.5; x.stroke();
+    x.fillStyle=st.hair; x.beginPath();
+    x.moveTo(-30,headY-8); x.quadraticCurveTo(-28,headY-40,0,headY-40);
+    x.quadraticCurveTo(28,headY-40,30,headY-8);
+    x.quadraticCurveTo(16,headY-22,6,headY-10); x.quadraticCurveTo(-4,headY-24,-14,headY-11);
+    x.quadraticCurveTo(-24,headY-20,-30,headY-8); x.fill();
+    const blink=(Math.sin(ph*0.37)>0.985)?1:5.5;
+    x.fillStyle='#241a14';
+    x.beginPath(); x.ellipse(-11,headY+3,4.6,blink,0,0,7); x.fill();
+    x.beginPath(); x.ellipse(11,headY+3,4.6,blink,0,0,7); x.fill();
+    x.fillStyle='rgba(255,255,255,.9)';
+    x.beginPath(); x.arc(-12.5,headY+1,1.5,0,7); x.fill();
+    x.beginPath(); x.arc(9.5,headY+1,1.5,0,7); x.fill();
+    x.fillStyle='rgba(255,130,150,.55)';
+    x.beginPath(); x.ellipse(-19,headY+13,7,4,0,0,7); x.fill();
+    x.beginPath(); x.ellipse(19,headY+13,7,4,0,0,7); x.fill();
+    x.strokeStyle='#a85a4a'; x.lineWidth=2.5;
+    x.beginPath(); x.arc(0,headY+13,6,0.25,Math.PI-0.25); x.stroke();
+    /* HD-2D rim light + dither */
+    x.strokeStyle='rgba(255,236,190,.75)'; x.lineWidth=3;
+    x.beginPath(); x.arc(0,headY,31,-0.9,0.7); x.stroke();
+    x.restore();
+  }
+  const actors=[];
+  function addActor(person,agent,styleIdx,label,phase,speedMul){
+    hideMeshes(person);
+    const c=document.createElement('canvas'); c.width=240; c.height=300;
+    const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
+    const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});
+    const spr=new THREE.Sprite(mat); spr.scale.set(3.3,4.15,1); scene.add(spr);
+    const sh=new THREE.Mesh(new THREE.CircleGeometry(1.05,20),
+      new THREE.MeshBasicMaterial({color:0x1c2a16,transparent:true,opacity:0.34,depthWrite:false}));
+    sh.rotation.x=-Math.PI/2; scene.add(sh);
+    let tag=null;
+    if(label){ tag=nameSprite(label); tag.scale.set(2.7,0.62,1); scene.add(tag); }
+    actors.push({person,agent,style:styles[styleIdx%styles.length],canvas:c,tex,spr,sh,tag,phase,speedMul,label:label||''});
+  }
+  mayorAgent.partyIdx=0; partnerAgent.partyIdx=1; folk.forEach((a,i)=>a.partyIdx=i+2);
+  addActor(mayor,mayorAgent,0,null,0,1);
+  addActor(partner,partnerAgent,1,'夥伴',2.7,0.86);
+  folk.forEach((a,i)=>addActor(a.person,a,i+2,null,i*2.39+1.1,0.82+i*0.045));
+  /* construction signs + scaffolding at 2nd hut / garden / well */
+  const signs=[['菜園',24,22],['井',-14,18],['第二間茅屋',20,40]];
+  for(const [txt,sx,sz] of signs){ const sp=nameSprite(txt); sp.scale.set(3.6,0.83,1);
+    sp.position.set(sx,groundH(sx,sz)+6.0,sz); scene.add(sp); }
+  { const g=new THREE.Group(); const x=20,z=40; g.position.set(x,groundH(x,z),z); g.rotation.y=-0.45;
+    const poleM=MAT(0x7a5a36);
+    for(const [px,pz] of [[-4.6,-3.4],[4.6,-3.4],[-4.6,3.4],[4.6,3.4],[0,-3.4],[0,3.4]])
+      g.add(mesh(CYL(0.09,0.11,6.4,6),poleM,px,3.2,pz));
+    for(const py of [2.2,4.4]){ const bar=mesh(CYL(0.06,0.06,9.6,6),poleM,0,py,3.4); bar.rotation.z=Math.PI/2; g.add(bar);
+      const bar2=mesh(CYL(0.06,0.06,9.6,6),poleM,0,py,-3.4); bar2.rotation.z=Math.PI/2; g.add(bar2); }
+    for(let i=0;i<5;i++){ const log=mesh(CYL(0.34,0.34,4.6,8),MAT(0x8a6238),-6.4,0.36+(i>2?0.62:0),-1.5+(i%3)*1.1);
+      log.rotation.z=Math.PI/2; g.add(log); }
+    for(let i=0;i<7;i++) g.add(mesh(SPH(0.42,7),MAT(0x9a9184,1),6.2+(i%3)*0.8,0.35,2.4+Math.floor(i/3)*0.8));
+    scene.add(g); }
+  window.__hd2d={count:actors.length,workers:folk.length,states:[],positions:[]};
+  let last=performance.now(), elapsed=0;
+  function tick(now){
+    requestAnimationFrame(tick);
+    const dt=Math.min(0.05,(now-last)/1000); last=now; elapsed+=dt;
+    const states=[],positions=[];
+    actors.forEach((a,i)=>{
+      let state='idle';
+      if(i===0) state=mayorAnimState||'idle';
+      else if(i===1) state=partnerState||'idle';
+      else state=a.agent.animState||'idle';
+      if(state==='buildcycle') state=['build','tie','thatch'][Math.floor(elapsed/4.5+i)%3];
+      const moving=(state==='walk'||state==='carry');
+      const ph=elapsed*(moving?7.2:4.4)*a.speedMul+a.phase;
+      const flip=(Math.sin(a.person.rotation.y)>=0)?1:-1;
+      drawChar(a.canvas,a.style,state,ph,flip);
+      a.tex.needsUpdate=true;
+      const p=a.person.position;
+      a.spr.position.set(p.x,groundH(p.x,p.z)+2.08,p.z);
+      a.sh.position.set(p.x,groundH(p.x,p.z)+0.06,p.z);
+      if(a.tag) a.tag.position.set(p.x,groundH(p.x,p.z)+4.55,p.z);
+      states.push(state); positions.push([+p.x.toFixed(2),+p.z.toFixed(2)]);
+    });
+    window.__hd2d.states=states; window.__hd2d.positions=positions;
+    window.__hd2d.elapsed=elapsed;
+  }
+  requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>
