@@ -96,6 +96,7 @@ button.on{background:#e8a13c;color:#fff;border-color:#c97f22}
 
 <div id="btns">
   <button id="btnJournal">日記</button>
+  <button id="btnLife">生活</button>
   <button id="btnPeople">名冊</button>
   <button id="btnTour">導覽</button>
   <button id="btnMusic">♪ 音樂</button>
@@ -111,6 +112,11 @@ button.on{background:#e8a13c;color:#fff;border-color:#c97f22}
 <aside id="journal" class="panel">
   <header><h2>鎮長日記</h2><span>Muse鎮鎮誌 ・ 鎮長親筆</span><button class="close" data-close="journal">關閉</button></header>
   <div class="body" id="journalBody"></div>
+</aside>
+
+<aside id="life" class="panel">
+  <header><h2>生活紀錄</h2><span>沒進來也在生活</span><button class="close" data-close="life">關閉</button></header>
+  <div class="body" id="lifeBody"></div>
 </aside>
 
 <aside id="people" class="panel">
@@ -4817,6 +4823,135 @@ function taipeiClock(){
 function taipeiHour(){ return gameHourFloat(); }
 /* deterministic rng */
 function rng(seed){ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+/* ============ persistent life simulation (v1.0.26) ============
+   The town lives whether anyone is watching. Time is cut into island-hour
+   ticks; every tick each resident decides what to do (work / eat / fish /
+   drift to the campfire / go home / sleep) from a seeded RNG, resources are
+   produced and eaten, and construction projects advance. The seed is fixed,
+   so the same life unfolds identically on every device — entering the town
+   replays (catches up) every tick that passed while you were away and shows
+   what happened. A snapshot of your last visit is kept in localStorage. */
+const LIFE_NAMES=['鎮長姐姐','猴子妹','JJ','女法師','鳥弓','劍士','烈焰','暗黑騎士','兔子法師','狐娘','精靈弓手','忍者'];
+const LIFE_SPOTS={garden:[24,17],well:[-14,23],hut2:[20,40],camp:[10,34],fire:[15.5,38.5],
+  chop:[38,64],shore:[16,104],beach:[-2,116],falls:[-66,-46],home:[10,44]};
+const LIFE_PROJECTS=[['第二間茅屋',260],['倉庫',180],['碼頭',420],['神社',380],['石板路',520],
+  ['役所',700],['燈塔',650],['天守閣',1200],['學校',900],['洋館',1000],['車站',1400],['商店街',1600]];
+function lifeRng(seed){ let x=(seed>>>0)||1; return ()=>{ x^=x<<13; x^=x>>>17; x^=x<<5; x>>>=0; return x/4294967296; }; }
+/* one resident's campfire plan for one evening: most drift by at their own
+   time, some skip, spots are irregular, everyone leaves by 23:00 */
+function campfirePlan(idx,day){
+  const r=lifeRng(987654321+idx*131071+day*8191);
+  if(r()<0.28) return null;                       /* tonight they don't come */
+  const arrive=17.6+r()*3.6;                      /* 17:36–21:12, staggered */
+  const stay=0.6+r()*2.6;                         /* 36min–3.2h */
+  const leave=Math.min(23,arrive+stay);           /* fire scatters by 23:00 */
+  const ang=r()*Math.PI*2, rad=3.9+r()*4.6;       /* irregular spot, no ring */
+  return {arrive,leave,ang,rad,sit:r()<0.55,chat:r()<0.6};
+}
+function lifeTickHour(tick){ /* tick = island hours since START */
+  const day=Math.floor(tick/24)+1, hour=tick%24;
+  return {day,hour};
+}
+function simulateLife(uptoTick){
+  const NAMES=['鎮長姐姐','猴子妹',...ROSTER.map(c=>c.name)];
+  const startTick=2*24+21; /* anchor: day3 21:00, aid workers already here */
+  const res={food:20,wood:16,stone:2};
+  const projects=LIFE_PROJECTS.map(([name,need])=>({name,need,done:0,finished:false}));
+  const events=[]; let cur=[];
+  const jobs=['garden','hut2','chop','well','shore','garden','hut2','chop','camp','garden','hut2','well'];
+  const jobName={garden:'照顧菜園',hut2:'蓋房子',chop:'砍柴',well:'提水',shore:'捕魚',camp:'整理營地'};
+  for(let tick=startTick;tick<uptoTick;tick++){
+    const {day,hour}=lifeTickHour(tick);
+    cur=[];
+    let builders=0, fireCount=0;
+    const popNow=Math.min(NAMES.length,Math.floor(popAt(day+hour/24))+AID_WORKERS);
+    for(let i=0;i<popNow;i++){
+      const r=lifeRng(tick*2654435761+i*40503+7);
+      const roll=r();
+      let act,spot;
+      const plan=campfirePlan(i,day);
+      if(hour>=23||hour<5){ /* after 23:00 fire is out: sleep / rest / night watch */
+        if(i===9&&roll<0.5){ act='守夜巡島'; spot='camp'; }
+        else if(roll<0.82){ act='睡覺'; spot='home'; }
+        else { act='休息'; spot='home'; }
+      }else if(plan&&hour>=plan.arrive&&hour<plan.leave){
+        act=plan.chat?'營火邊聊天':'營火邊坐著'; spot='fire'; fireCount++;
+      }else if(hour<6.5){ act=roll<0.6?'睡覺':'起床洗漱'; spot='home'; }
+      else if(hour<7.5){ act='吃早餐'; spot='camp'; }
+      else if(hour>=12&&hour<13){ act=roll<0.7?'吃午餐':'午休'; spot=roll<0.7?'camp':'home'; }
+      else if(hour>=18&&hour<19){ act=roll<0.65?'吃晚餐':'收尾工作'; spot=roll<0.65?'camp':jobs[i]; }
+      else if(hour>=19){ act=roll<0.45?'回屋休息':(roll<0.7?'整理工具':'散步'); spot=roll<0.45?'home':(roll<0.7?'camp':'shore'); }
+      else { spot=jobs[i%jobs.length]; act=jobName[spot];
+        if(spot==='garden') res.food+=0.45;
+        if(spot==='shore') res.food+=0.7;
+        if(spot==='chop') res.wood+=0.5;
+        if(spot==='well') res.stone+=0.04;
+        if(spot==='hut2'){ builders++; res.wood=Math.max(0,res.wood-0.3); }
+      }
+      cur.push({name:NAMES[i],act,spot});
+    }
+    /* construction advances only while builders actually work */
+    const proj=projects.find(x=>!x.finished);
+    if(proj&&builders>0){
+      proj.done+=builders*1.6;
+      if(proj.done>=proj.need){ proj.finished=true;
+        events.push({tick,day,hour,text:'「'+proj.name+'」完工了，大家圍著看了一圈。'}); }
+    }
+    /* meals eat the stores */
+    if(hour===7||hour===12||hour===18) res.food=Math.max(0,res.food-popNow*0.5);
+    /* notable moments, sparse */
+    const er=lifeRng(tick*97+13)();
+    if(hour===20&&fireCount>=6&&er<0.5)
+      events.push({tick,day,hour,text:'營火邊聚了 '+fireCount+' 個人，聊到很晚才散。'});
+    if(hour===23&&er<0.4)
+      events.push({tick,day,hour,text:'23:00 營火散了，大家各自回屋休息睡覺。'});
+    if(hour===9&&er<0.22)
+      events.push({tick,day,hour,text:'海邊捕到一網魚，今晚加菜。'});
+    if(hour===15&&er<0.18)
+      events.push({tick,day,hour,text:'菜園收成了一批，存糧又多了一些。'});
+  }
+  return {res:{food:Math.round(res.food),wood:Math.round(res.wood),stone:Math.round(res.stone)},
+    projects,events,cur,uptoTick};
+}
+const LIFE_KEY='muse-town-life-v1';
+function currentTick(){ return Math.floor((dayInt()-1)*24+gameHourFloat()); }
+let LIFE=null, LIFE_AWAY=null;
+function initLife(){
+  const tick=currentTick();
+  LIFE=simulateLife(tick+1); /* include current hour so 'now' matches */
+  let last=null;
+  try{ last=JSON.parse(localStorage.getItem(LIFE_KEY)||'null'); }catch(e){}
+  if(last&&typeof last.tick==='number'&&tick>last.tick){
+    const awayTicks=tick-last.tick;
+    LIFE_AWAY={awayTicks,events:LIFE.events.filter(e=>e.tick>=last.tick).slice(-40)};
+  }
+  try{ localStorage.setItem(LIFE_KEY,JSON.stringify({tick,real:Date.now()})); }catch(e){}
+  window.__life={tick,away:LIFE_AWAY,res:LIFE.res,cur:LIFE.cur,
+    project:(LIFE.projects.find(x=>!x.finished)||null),
+    events:LIFE.events.slice(-40)};
+  return LIFE;
+}
+function renderLife(){
+  if(!LIFE) initLife();
+  const proj=LIFE.projects.find(x=>!x.finished);
+  let h='';
+  if(LIFE_AWAY&&LIFE_AWAY.awayTicks>0){
+    const days=(LIFE_AWAY.awayTicks/24).toFixed(1);
+    h+='<div class="entry today"><div class="d">你不在的時候</div><h3>島上過了約 '+days+' 天</h3><p>你沒進來的這段時間，大家照常生活、工作、吃飯、睡覺。下面是這段時間發生的事。</p></div>';
+    const ev=[...LIFE_AWAY.events].reverse();
+    h+=ev.length?ev.map(e=>'<div class="entry"><div class="d">第 '+e.day+' 天 '+String(e.hour).padStart(2,'0')+':00</div><p>'+e.text+'</p></div>').join('')
+      :'<div class="entry"><p>這段時間沒有大事，大家平平穩穩過日子。</p></div>';
+  }else{
+    h+='<div class="entry today"><div class="d">生活紀錄</div><h3>沒進來也在生活</h3><p>島上每一小時大家都在做自己的事：工作、吃飯、營火邊自然聚集、23:00 散場回屋睡覺。你下次進來，這裡會寫你不在時發生了什麼。</p></div>';
+    const ev=[...LIFE.events].slice(-20).reverse();
+    h+=ev.map(e=>'<div class="entry"><div class="d">第 '+e.day+' 天 '+String(e.hour).padStart(2,'0')+':00</div><p>'+e.text+'</p></div>').join('');
+  }
+  h+='<div class="entry"><div class="d">現在大家在做什麼</div>'+
+    LIFE.cur.map(c=>'<p><b>'+c.name+'</b>：'+c.act+'</p>').join('')+'</div>';
+  if(proj) h+='<div class="entry"><div class="d">建設中</div><h3>'+proj.name+'</h3><p>進度 '+Math.min(100,Math.round(proj.done/proj.need*100))+'%，有人在工地做事才會往前，沒人看也一樣。</p></div>';
+  $('lifeBody').innerHTML=h;
+}
+
 
 /* ============ roster & journal ============ */
 const AID10=[
@@ -4929,7 +5064,7 @@ function renderPeople(){
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.display='block';
   clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2600); }
 function refreshHUD(){
-  const d=dayInt(),p=population(),era=eraOfDay(d),r=resources(d,p);
+  const d=dayInt(),p=population(),era=eraOfDay(d),r=(LIFE?LIFE.res:resources(d,p));
   $('hDay').textContent=d; $('hPop').textContent=p;
   $('hEra').textContent=era.name; $('hClock').textContent=taipeiClock();
   $('hBuild').textContent=buildingsAt(d,p);
@@ -4946,6 +5081,8 @@ function togglePanel(id){
   $(id).classList.toggle('open');
 }
 $('btnJournal').onclick=()=>togglePanel('journal');
+initLife(); renderLife();
+$('btnLife').onclick=()=>{ initLife(); renderLife(); togglePanel('life'); };
 $('btnPeople').onclick=()=>togglePanel('people');
 for(const b of document.querySelectorAll('[data-close]')) b.onclick=()=>$(b.dataset.close).classList.remove('open');
 
@@ -6042,7 +6179,7 @@ function applyPose(p,name,t){
 const mayor=makeChibi({skin:0xffd0aa,hair:0x141824,top:0xff5f8f,bottom:0x18b8b0,
   trim:0xffd23f,scale:1.0,seed:20261228});
 let mayorAnimState='idle';
-window.__mayorModelReady=true; window.__chibiMayor=true; window.__townVersion='1.0.25'; window.__clockRatio='36:1'; window.__islandDay=dayInt(); window.__islandHour=gameHourFloat();
+window.__mayorModelReady=true; window.__chibiMayor=true; window.__townVersion='1.0.26'; window.__clockRatio='36:1'; window.__islandDay=dayInt(); window.__islandHour=gameHourFloat();
 const faceLight=new THREE.PointLight(0xffe9d6,5,24,1.6);
 faceLight.position.set(0,4.0,4.2); mayor.add(faceLight); window.__faceLight=faceLight;
 const partner=makeChibi({skin:0xffdab8,hair:0x5a3420,top:0x2e9bff,bottom:0xffb020,
@@ -6176,14 +6313,17 @@ function updateAgent(a,dt,t,night){
   if(p===mayor&&qs.has('pose')){ mayorAnimState=qs.get('pose'); a.animState=mayorAnimState; p.rotation.y=0; applyPose(p,mayorAnimState,t); return; }
   if(night){
     const hr=taipeiHour();
-    if(hr>=19&&hr<23.5){ /* nightly campfire party: everyone gathers round the fire */
-      const pi=a.partyIdx||0, ang=pi/Math.max(12,folk.length+2)*Math.PI*2, rad=5.4+(pi%2)*1.3;
-      const target=V3(firePos.x+Math.cos(ang)*rad,firePos.z+Math.sin(ang)*rad);
+    /* natural campfire: each resident drifts by at their own time, some
+       skip tonight, spots are irregular; after 23:00 the fire scatters and
+       everyone heads home to rest / sleep (falls through to home below) */
+    const plan=campfirePlan(a.partyIdx||0,dayInt());
+    if(plan&&hr>=plan.arrive&&hr<plan.leave&&hr<23){
+      const target=V3(firePos.x+Math.cos(plan.ang)*plan.rad,firePos.z+Math.sin(plan.ang)*plan.rad);
       const d=target.clone().sub(a.pos); d.y=0;
-      if(d.length()>1.0){ moveAgent(a,target,dt); a.animState=(pi%3===0?'carry':'walk'); applyPose(p,a.animState,tt); }
+      if(d.length()>0.9){ moveAgent(a,target,dt); a.animState='walk'; applyPose(p,'walk',tt); }
       else{ a.curSpeed=0; p.position.copy(a.pos);
-        p.rotation.y=Math.atan2(firePos.x-a.pos.x,firePos.z-a.pos.z);
-        a.animState='party'; applyPose(p,pi%3===0?'sit':'idle',tt); }
+        p.rotation.y=Math.atan2(firePos.x-a.pos.x,firePos.z-a.pos.z)+Math.sin(tt*0.23+(a.partyIdx||0))*0.35;
+        a.animState=plan.sit?'sit':'idle'; applyPose(p,a.animState,tt); }
       if(a.onRest) a.onRest();
       return;
     }
@@ -6311,6 +6451,21 @@ const folk=[];
     folk.push(a);
   }
 }
+
+/* resume where life left them: start each agent at their current activity spot */
+try{
+  if(!LIFE) initLife();
+  const allAgents=[mayorAgent,partnerAgent,...folk];
+  allAgents.forEach((a,i)=>{
+    const c=LIFE.cur[i]; if(!c) return;
+    const sp=LIFE_SPOTS[c.spot]||LIFE_SPOTS.camp;
+    const r=lifeRng(i*7919+currentTick());
+    a.pos=V3(sp[0]+(r()-0.5)*7,sp[1]+(r()-0.5)*7);
+    a.person.position.copy(a.pos);
+    a.lifeAct=c.act;
+  });
+  window.__lifePlaced=allAgents.map(a=>({act:a.lifeAct||'',x:+a.pos.x.toFixed(1),z:+a.pos.z.toFixed(1)}));
+}catch(e){ window.__lifePlacedError=String(e); }
 /* animals */
 const animals=[];
 function makeAnimal(kind){
@@ -6914,7 +7069,7 @@ function lerpSky(hour){
   lampGlowMat.emissiveIntensity=THREE.MathUtils.lerp(2.2,0.15,dayF);
   const ang=(hour-6)/12*Math.PI;
   sun.position.set(Math.cos(ang)*420,Math.max(Math.sin(ang),0.12)*430+40,190);
-  return hour>=19||hour<5.5;
+  return hour>=17.5||hour<5.5;
 }
 
 /* ============ main loop ============ */
