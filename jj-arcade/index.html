@@ -43,7 +43,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-actio
 <div class="card" id="card"><div class="ic">🐬</div><div class="nm">海底推幣</div>
 <div class="ds">投幣先飛上天再掉下來<br>推板真的推幣堆<br>三轉盤連線送幣雨<br>推落獎盒 1000 彩券</div>
 <div class="cost">🪙 1 代幣 / 次</div></div>
-</div><div id="ver">v1.0.2</div></div>
+</div><div id="ver">v1.0.3</div></div>
 <canvas id="cv"></canvas><div id="toast"></div>
 </div>
 <div id="controls">
@@ -101,29 +101,61 @@ function fit(){const r=cv.parentElement.getBoundingClientRect(),d=Math.min(2,dev
 addEventListener('resize',fit);
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function txt(t,x,y,size,color='#fff',align='center'){ctx.fillStyle=color;ctx.font='900 '+size+'px "Noto Sans TC",sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(t,x,y);}
-function coinDraw(x,y,r,gold,ang){const g=ctx.createRadialGradient(x-r*.3,y-r*.3,r*.15,x,y,r);
- g.addColorStop(0,gold?'#fff3b0':'#ffffff');g.addColorStop(.6,gold?'#ffd700':'#cfd8dc');g.addColorStop(1,gold?'#b8860b':'#78909c');
- ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle=gold?'#8a6508':'#546e7a';ctx.lineWidth=2;ctx.stroke();
- ctx.strokeStyle=gold?'#daa520aa':'#90a4aeaa';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(x,y,r*.62,0,7);ctx.stroke();
- ctx.fillStyle=gold?'#8a6508':'#607d8b';ctx.beginPath();ctx.arc(x+Math.cos(ang||0)*r*.62,y+Math.sin(ang||0)*r*.62,r*.14,0,7);ctx.fill();}
+// 硬幣：扁圓盤。sq=縱向壓扁比(1=正圓面,小=側面翻轉),thick=幣邊厚度
+function coinDraw(x,y,r,gold,ang,sq,thick){
+ sq=sq==null?.78:sq;thick=thick==null?Math.max(2.5,r*.16):thick;
+ const ry=Math.max(1.6,r*sq);
+ const face=gold?['#ffe082','#f9a825','#c17900']:['#eceff1','#b0bec5','#78909c'];
+ const edge=gold?'#8d5a00':'#455a64',dark=gold?'#6d4400':'#37474f';
+ // 側邊厚度：下移的深色橢圓＋齒紋
+ if(thick>0){ctx.fillStyle=edge;ctx.beginPath();ctx.ellipse(x,y+thick,r,ry,0,0,7);ctx.fill();
+  ctx.fillRect(x-r,y,r*2,thick);
+  ctx.strokeStyle=dark;ctx.lineWidth=1.4;ctx.beginPath();
+  const ticks=Math.max(10,Math.round(r*1.1));
+  for(let i=0;i<=ticks;i++){const a=Math.PI*(i/ticks); // 下半圈齒紋
+   const tx=x+Math.cos(a)*r,ty=y+Math.sin(a)*ry;
+   ctx.moveTo(tx,ty);ctx.lineTo(tx,ty+thick);}
+  ctx.stroke();
+  ctx.strokeStyle=dark;ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(x,y+thick,r,ry,0,0,7);ctx.stroke();}
+ // 幣面：平面金屬漸層(線性,不是球面高光)
+ const g=ctx.createLinearGradient(x,y-ry,x,y+ry);
+ g.addColorStop(0,face[0]);g.addColorStop(.55,face[1]);g.addColorStop(1,face[2]);
+ ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,r,ry,0,0,7);ctx.fill();
+ ctx.strokeStyle=dark;ctx.lineWidth=Math.max(1.6,r*.09);ctx.stroke();
+ // 內圈壓紋
+ ctx.strokeStyle=gold?'#a86e00':'#607d8b';ctx.lineWidth=Math.max(1.2,r*.07);
+ ctx.beginPath();ctx.ellipse(x,y,r*.8,ry*.8,0,0,7);ctx.stroke();
+ // 幣面圖案：星星＋小點,跟著幣轉,翻轉時一起壓扁
+ ctx.save();ctx.translate(x,y);ctx.scale(1,sq);ctx.rotate(ang||0);
+ ctx.fillStyle=gold?'#8d5a00':'#546e7a';
+ ctx.beginPath();
+ for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rad=i%2?r*.2:r*.46;
+  const px=Math.cos(a)*rad,py=Math.sin(a)*rad;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+ ctx.closePath();ctx.fill();
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;
+  ctx.beginPath();ctx.arc(Math.cos(a)*r*.66,Math.sin(a)*r*.66,Math.max(1.1,r*.055),0,7);ctx.fill();}
+ ctx.restore();
+ if(r>=30&&sq>.55){ctx.save();ctx.translate(x,y+ry*.52);ctx.scale(1,sq);
+  txt('代幣',0,0,r*.34,dark);ctx.restore();}
+}
 // ===== physics: coin pusher =====
 const {Engine,Bodies,Body,Composite,Events,Sleeping}=Matter;
-const TOP=470,EDGE=950,PLATE_STROKE=36,PLATE_SPEED=0.028,FAIR=0.05;
+const TOP=470,EDGE=950,PLATE_STROKE=42,PLATE_SPEED=0.03,FAIR=0.03;
 let engine,plate,coins=[],boxes=[],flyers=[],fallers=[],rings=[],shake=0,phase=0,playing=false,acc=0,lastT=0;
 const SYM=['🐬','🐚','🦀'],SYM_TIC=[40,20,30];
 let reels=[0,1,2],reelSpin=null,rainLeft=0,rainTimer=0;
-function mkCoin(x,y,rest){const b=Bodies.circle(x,y,16,{friction:.4,frictionStatic:1,frictionAir:FAIR,restitution:rest==null?.08:rest,density:.0018});
+function mkCoin(x,y,rest){const b=Bodies.circle(x,y,16,{friction:.45,frictionStatic:.9,frictionAir:FAIR,restitution:rest==null?.08:rest,density:.0018});
  b.plugin.gold=Math.random()<.28;b.plugin.z=0;return b;}
 function mkBox(x,y,val,r){const b=Bodies.rectangle(x,y,r*2,r*1.4,{friction:.5,frictionAir:FAIR,restitution:.05,density:.004,chamfer:{radius:8}});
  b.plugin.val=val;b.plugin.r=r;return b;}
 function initMachine(){
- engine=Engine.create({enableSleeping:true});engine.gravity.y=0;
- engine.positionIterations=8;engine.velocityIterations=6;
- plate=Bodies.rectangle(360,TOP,560,48,{isStatic:true,friction:.05});
+ engine=Engine.create({enableSleeping:false});engine.gravity.y=0;
+ engine.positionIterations=12;engine.velocityIterations=10;
+ plate=Bodies.rectangle(360,TOP,560,48,{isStatic:true,friction:.35});
  Composite.add(engine.world,[Bodies.rectangle(60,710,20,640,{isStatic:true}),Bodies.rectangle(660,710,20,640,{isStatic:true}),plate]);
  coins=[];boxes=[];flyers=[];fallers=[];rings=[];shake=0;phase=0;reelSpin=null;rainLeft=0;
- for(let r=0;r<13;r++)for(let c=0;c<16;c++){if(Math.random()<.05)continue;
-  const cn=mkCoin(104+c*33+(r%2)*16+R(-2,2),TOP+78+r*30+R(-2,2));
+ for(let r=0;r<11;r++)for(let c=0;c<17;c++){if(Math.random()<.03)continue;
+  const cn=mkCoin(102+c*32+(r%2)*16+R(-1.5,1.5),TOP+132+r*28.5+R(-1.5,1.5));
   const patch=Math.sin(c*.55+r*.8)+Math.sin(r*.45-c*.3);
   cn.plugin.z=patch>1.15?2:(patch>.25?1:0);
   if(Math.random()<.07)cn.plugin.z=Math.min(3,cn.plugin.z+1);
@@ -178,13 +210,13 @@ function stepPhysics(){
     let nz=0,nn=0;for(const c of coins){if(Math.hypot(c.position.x-f.tx,c.position.y-f.landY)<58){nz+=c.plugin.z||0;nn++;}}
     b.plugin.z=nn?Math.min(3,Math.round(nz/nn)+1):1;
     Body.setDensity(b,.0045);
-    Body.setVelocity(b,{x:R(-1.2,1.2),y:10.5});
+    Body.setVelocity(b,{x:R(-1.2,1.2),y:6});
     Body.setAngularVelocity(b,f.va*2.2);
     coins.push(b);Composite.add(engine.world,b);
     for(const c of coins){if(c===b)continue;
      const dx=c.position.x-f.tx,dy=c.position.y-f.landY,d=Math.hypot(dx,dy);
-     if(d<150){Sleeping.set(c,false);
-      const k=(1-d/150)*(f.free?3.2:5.2);
+     if(d<115){Sleeping.set(c,false);
+      const k=(1-d/115)*(f.free?1.4:2.3);
       Body.setVelocity(c,{x:c.velocity.x+(d>1?dx/d:0)*k+R(-.5,.5),
                           y:c.velocity.y+(d>1?dy/d:0)*k+1.6*k*.4});
       Body.setAngularVelocity(c,c.angularVelocity+R(-.25,.25));}}
@@ -274,10 +306,7 @@ function draw(){
  for(const b of sorted){const z=b.plugin.z||0,x=b.position.x,y=b.position.y-z*7,r=16+z*1.1;
   ctx.save();ctx.globalAlpha=.30;ctx.fillStyle='#0d1b2a';
   ctx.beginPath();ctx.ellipse(x+3,b.position.y+9,r*.95,r*.36,0,0,7);ctx.fill();ctx.restore();
-  coinDraw(x,y+5.5,r,b.plugin.gold,b.angle); // 幣的側邊厚度
-  ctx.save();ctx.globalAlpha=.45;ctx.fillStyle='#37474f';
-  ctx.beginPath();ctx.arc(x,y+5.5,r,0,7);ctx.fill();ctx.restore();
-  coinDraw(x,y,r,b.plugin.gold,b.angle);}
+  coinDraw(x,y,r,b.plugin.gold,b.angle,.78,3+z*1.6);} // 扁幣疊層,側邊厚度看得見
  // prize boxes
  for(const b of boxes){ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#0d1b2a';
    ctx.beginPath();ctx.ellipse(b.position.x+5,b.position.y+16,b.plugin.r*1.05,b.plugin.r*.4,0,0,7);ctx.fill();ctx.restore();
@@ -312,9 +341,10 @@ function draw(){
   ctx.save();const hg=ctx.createRadialGradient(f.x,f.y,f.r*.4,f.x,f.y,f.r*1.9);
   hg.addColorStop(0,'rgba(255,215,0,.55)');hg.addColorStop(1,'rgba(255,215,0,0)');
   ctx.fillStyle=hg;ctx.beginPath();ctx.arc(f.x,f.y,f.r*1.9,0,7);ctx.fill();ctx.restore();
-  coinDraw(f.x,f.y,f.r,f.gold,f.ang);
-  ctx.save();ctx.strokeStyle='#5d4037';ctx.lineWidth=3.5;
-  ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.stroke();ctx.restore();}
+  const fsq=.14+.86*Math.abs(Math.cos(f.ang)); // 硬幣翻轉:扁-圓-扁
+  coinDraw(f.x,f.y,f.r,f.gold,f.ang,fsq,Math.max(2.5,f.r*.14));
+  ctx.save();ctx.strokeStyle='#5d4037';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,Math.max(2,f.r*fsq),0,0,7);ctx.stroke();ctx.restore();}
  for(const f of fallers){
   ctx.save();ctx.strokeStyle='#fff8e1';ctx.lineCap='round';ctx.globalAlpha=.55;ctx.lineWidth=4;
   for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(f.x+i*f.r*.6,f.y-f.r-6);
@@ -322,9 +352,10 @@ function draw(){
   if(f.box){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.ang);
    rr(-f.r,-f.r*.7,f.r*2,f.r*1.4,8);ctx.fillStyle='#fff8e1';ctx.fill();
    ctx.strokeStyle='#d84315';ctx.lineWidth=3;ctx.stroke();txt('🎁'+f.box,0,0,24,'#d84315');ctx.restore();}
-  else{coinDraw(f.x,f.y,f.r,true,f.ang);
+  else{const fsq=.14+.86*Math.abs(Math.cos(f.ang));
+   coinDraw(f.x,f.y,f.r,f.gold,f.ang,fsq,3.5);
    ctx.save();ctx.strokeStyle='#5d4037';ctx.lineWidth=3;
-   ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.stroke();ctx.restore();}}
+   ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,Math.max(2,f.r*fsq),0,0,7);ctx.stroke();ctx.restore();}}
  txt('凡推落獎盒：1個200・2個500・3個1000 彩券',W/2,1042,20,'#ffe082');
  // ticket spray
  spray=spray.filter(p=>p.y<H+40&&(p.life=(p.life==null?85:p.life-1))>0);
