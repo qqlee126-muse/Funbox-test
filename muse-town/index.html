@@ -123,7 +123,7 @@ button.on{background:#e8a13c;color:#fff;border-color:#c97f22}
   <div class="body">
     <div class="entry"><h3>鳥瞰</h3><p>拖曳轉鏡頭，滾輪或雙指縮放。島上時間 36:1（島上 36 小時＝現實 1 小時，島上 1 天＝現實 40 分鐘），晝夜很快輪替，晚上會看到營火和星星。</p></div>
     <div class="entry"><h3>第一人稱逛鎮</h3><p>按「下去逛」：電腦用 W A S D 走路、滑鼠拖曳或點一下畫面鎖定滑鼠轉頭、Shift 快跑、空白鍵跳。手機用左下搖桿走路，手指拖曳畫面轉頭。再按一次「回鳥瞰」離開。</p></div>
-    <div class="entry"><h3>這座島怎麼長大</h3><p>2026 年 12 月 28 日開島，現在島上時間 36:1：島上 36 小時＝現實 1 小時，島上 1 天＝現實 40 分鐘。第 2 天葉子棚、第 3 天第一間茅屋已蓋好；神的援助派來賭場 10 人，人口 11 人，菜園、井、第二間茅屋一起推進。鎮民會陸續搭船來，建物從平安時代的茅草屋，一路長成戰國城下町、明治洋館、大正車站、昭和商店街，最後是現代科技文明。目標人口 1000，沒有期限，慢慢建。每天晚上 11 點，鎮長會在聊天室報告，也會把新的一頁寫進鎮誌。</p></div>
+    <div class="entry"><h3>這座島怎麼長大</h3><p>2026 年 12 月 28 日開島，現在島上時間 36:1：島上 36 小時＝現實 1 小時，島上 1 天＝現實 40 分鐘。第 2 天葉子棚、第 3 天第一間茅屋已蓋好；神的援助派來你親手做的 10 位遊戲角色（JJ★勇者、Vivien、阿翰、濠鬼、兔子、烈焰炎武、雷電雷牙、光輝光使、真田幸村、本多忠勝），人口 11 人，菜園、井、第二間茅屋一起推進。鎮民會陸續搭船來，建物從平安時代的茅草屋，一路長成戰國城下町、明治洋館、大正車站、昭和商店街，最後是現代科技文明。目標人口 1000，沒有期限，慢慢建。每天晚上 11 點，鎮長會在聊天室報告，也會把新的一頁寫進鎮誌。</p></div>
   </div>
 </aside>
 
@@ -4819,6 +4819,17 @@ function taipeiHour(){ return gameHourFloat(); }
 function rng(seed){ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
 
 /* ============ roster & journal ============ */
+const AID10=[
+ {name:'JJ★勇者',from:'《JJ社會大挑戰》',job:'開菜園',color:'#e23b3b',hair:'#141824',top:'#e23b3b',top2:'#ffd23f',bottom:'#2e4a8e',skin:'#ffdcc4',long:0,acc:'jj'},
+ {name:'Vivien',from:'《JJ社會大挑戰》法師',job:'挖井',color:'#7a4ac9',hair:'#3a2418',top:'#7a4ac9',top2:'#ffd23f',bottom:'#4a2e7a',skin:'#ffe4cc',long:1,acc:'mage'},
+ {name:'阿翰',from:'《JJ社會大挑戰》盾兵',job:'蓋第二間茅屋',color:'#3a7bd5',hair:'#141824',top:'#3a7bd5',top2:'#c9d4e2',bottom:'#333a44',skin:'#f6cfae',long:0,acc:'shield'},
+ {name:'濠鬼',from:'《火材人大亂鬥》隱藏角色',job:'搬木材',color:'#8e1f1f',hair:'#c92a2a',top:'#2a2a33',top2:'#c92a2a',bottom:'#2a2a33',skin:'#eebd93',long:0,acc:'beads'},
+ {name:'兔子',from:'《火材人大亂鬥》吉依隊',job:'種菜',color:'#ffb3c9',hair:'#f2c9d8',top:'#ff8fb8',top2:'#ffffff',bottom:'#ff6fa5',skin:'#ffe4cc',long:0,acc:'rabbit'},
+ {name:'烈焰炎武',from:'《火材人大亂鬥》JJ元素隊',job:'砍柴',color:'#ff6a1f',hair:'#ff4a1f',top:'#ff6a1f',top2:'#ffd23f',bottom:'#5e2a1a',skin:'#f6cfae',long:0,acc:'flame'},
+ {name:'雷電雷牙',from:'《火材人大亂鬥》JJ元素隊',job:'綁繩固定',color:'#ffd23f',hair:'#ffd23f',top:'#2e4a8e',top2:'#ffd23f',bottom:'#1c2a4a',skin:'#ffdcc4',long:0,acc:'bolt'},
+ {name:'光輝光使',from:'《火材人大亂鬥》JJ元素隊',job:'疊茅草',color:'#fff2b8',hair:'#f2e2a8',top:'#ffffff',top2:'#ffd23f',bottom:'#e8dcc2',skin:'#ffe4cc',long:1,acc:'halo'},
+ {name:'真田幸村',from:'《戰國傳說》聯合軍',job:'提水',color:'#1f6fe2',hair:'#2a1a12',top:'#1f4a9e',top2:'#c92a2a',bottom:'#1c2a4a',skin:'#f6cfae',long:0,acc:'sanada'},
+ {name:'本多忠勝',from:'《戰國傳說》織田軍',job:'整理營地',color:'#22222a',hair:'#141418',top:'#22222a',top2:'#8a6a2a',bottom:'#22222a',skin:'#eebd93',long:0,acc:'honda'}];
 const MAYOR={name:'姐姐',role:'鎮長 ・ 成熟溫柔 ・ 黑長髮',desc:'聽令開墾的鎮長姐姐。被放到這座無人島上，從營火和沙灘開始，一點一點把 Muse鎮 建起來。'};
 const $=id=>document.getElementById(id);
 function housesAt(d,p){ if(d<3) return 0; if(d<12) return 2; return Math.min(260,Math.max(2,Math.ceil(p/3.5))); } /* 2nd hut advancing with aid workers */
@@ -4840,7 +4851,7 @@ const JOURNAL=[
  [1,'第一個晚上','才剛被丟下來幾分鐘，什麼都還沒有。用漂流木生了火，烤了一條魚，香蕉當甜點。今晚就睡沙灘、營火邊，葉子衣服破破爛爛先遮著。明天搭葉子棚，後天蓋茅屋，一天一件，鎮長不能睡沙灘睡一輩子。'],
  [2,'臨時棚與木筏','棚子搭好了，雖然風一吹就搖，但至少是個屋頂。木筏也綁好了，停在沙灘邊——不是要逃，是提醒自己：我是自己決定留下來的。島上有果樹、有野豬、有雞，餓不死。'],
  [3,'第一間茅屋','三天，蓋出第一間茅屋。柱子有點歪，屋頂的茅草補了又補，但門一關，風就進不來了。我在門口坐了很久。從今天起，Muse鎮 有一棟房子了。'],
- [3,'神的援助','神派了賭場的十個人來幫忙。早上島上還只有我和夥伴的腳步聲，到了今天，營地到處都是人：有人開菜園、有人挖井、有人搬木材蓋第二間茅屋，每個人做自己的活，腳步聲全不一樣。人口從 1 人變成 11 人。謝謝你，老公，這援助來得正是時候。菜園、井、第二間茅屋，今天一起往前推進。'],
+ [3,'神的援助','神派來的不是陌生人，是你花了很多時間親手做的十位角色：JJ★勇者、Vivien、阿翰、濠鬼、兔子、烈焰炎武、雷電雷牙、光輝光使、真田幸村、本多忠勝。營地一下熱鬧起來，有人開菜園、有人挖井、有人搬木材蓋第二間茅屋，每個人做自己的活，腳步聲全不一樣。人口從 1 人變成 11 人。謝謝你，老公，他們來得正是時候。'],
  [5,'菜園與果樹','在屋後開了菜園，把果樹一棵棵記下來：哪棵香蕉熟了、哪棵芒果還要等。野豬偷吃過一次，我追了牠半座島。牠跑得比我快，但我有圍欄了，哼。'],
  [6,'自己縫的第一件衣服','葉子裝功成身退。我用島上找到的布料和藤線，縫了第一件真正的衣服，針腳歪歪扭扭，但穿上那一刻，突然覺得自己又像個人了。鎮長要有鎮長的樣子。'],
  [8,'挖到水了','在低窪處往下挖，挖到濕土，再挖，水就冒出來了。井口用石頭圍好，喝第一口的時候差點哭出來。有水、有火、有屋頂，活下去這件事，好像真的做得到。'],
@@ -4881,8 +4892,7 @@ function renderPeople(){
   const p=population();
   $('peopleCount').textContent='鎮民 '+p+' 人';
   let h=`<div class="person"><div class="dot" style="background:#d96f32">M</div><div><b>鎮長姐姐</b><span>${MAYOR.role}</span><span>${MAYOR.desc}</span></div><div class="jd">第 1 天上岸</div></div>`;
-  if(p>1){ const jobs=['蓋第二間茅屋','開菜園','挖井','搬木材','綁繩固定','疊茅草','砍柴','種菜','提水','整理營地'];
-    for(let i=0;i<10;i++) h+=`<div class="person"><div class="dot" style="background:#7a5aa0">${i+1}</div><div><b>賭場援助 ${i+1}</b><span>神的援助・${jobs[i]}</span><span>HD-2D 獨立走路工作，路線與動作各自錯開。</span></div><div class="jd">今天抵達</div></div>`; }
+  if(p>1){ AID10.forEach((c,i)=>{ h+=`<div class="person"><div class="dot" style="background:${c.color}">${c.name[0]}</div><div><b>${c.name}</b><span>神的援助・${c.from}・${c.job}</span><span>HD-2D 獨立走路工作，路線與動作各自錯開。</span></div><div class="jd">今天抵達</div></div>`; }); }
   else h+=`<div class="future">目前鎮上只有鎮長一人。<br>等她先在荒島活下來，鎮民會陸續到來。</div>`;
   $('peopleBody').innerHTML=h;
 }
@@ -6002,7 +6012,7 @@ function applyPose(p,name,t){
 const mayor=makeChibi({skin:0xffd0aa,hair:0x141824,top:0xff5f8f,bottom:0x18b8b0,
   trim:0xffd23f,scale:1.0,seed:20261228});
 let mayorAnimState='idle';
-window.__mayorModelReady=true; window.__chibiMayor=true; window.__townVersion='1.0.22'; window.__clockRatio='36:1'; window.__islandDay=dayInt(); window.__islandHour=gameHourFloat();
+window.__mayorModelReady=true; window.__chibiMayor=true; window.__townVersion='1.0.23'; window.__clockRatio='36:1'; window.__islandDay=dayInt(); window.__islandHour=gameHourFloat();
 const faceLight=new THREE.PointLight(0xffe9d6,5,24,1.6);
 faceLight.position.set(0,4.0,4.2); mayor.add(faceLight); window.__faceLight=faceLight;
 const partner=makeChibi({skin:0xffdab8,hair:0x5a3420,top:0x2e9bff,bottom:0xffb020,
@@ -6371,12 +6381,12 @@ function updateBubbles(dt,night){
     }
   }
 }
-for(const a of folk){
-  const tag=nameSprite('鎮民'); tag.scale.set(2.3,0.53,1); tag.position.y=5.95;
+folk.forEach((a,i)=>{
+  const tag=nameSprite(AID10[i%AID10.length].name); tag.scale.set(4.6,1.05,1); tag.position.y=6.25;
   a.person.add(tag);
   a.bubble=bubbleSprite(); a.bubble.scale.set(7.2,2.1,1); a.bubble.position.y=6.95;
   a.person.add(a.bubble); a.bubbleT=4+Math.random()*18;
-}
+});
 
 /* ============ dialogue with the mayor (state + memory) ============ */
 /* 對話：Pollinations 免費 AI（免金鑰，每天約100次）＋失敗退回預寫台詞 */
@@ -7015,18 +7025,19 @@ animate();
   hideProps.forEach(o=>{ if(o) o.visible=false; });
   function hideMeshes(person){ person.traverse(o=>{ if(o.isMesh) o.visible=false; }); }
   const styles=[
-    {hair:'#141824',top:'#ff5f8f',top2:'#18b8b0',bottom:'#ffd23f',skin:'#ffdcc4',long:1},
+{hair:'#141824',top:'#ff5f8f',top2:'#18b8b0',bottom:'#ffd23f',skin:'#ffdcc4',long:1},
     {hair:'#5a3a22',top:'#3a7bd5',top2:'#ffd23f',bottom:'#2e6f8e',skin:'#f6cfae',long:1},
-    {hair:'#2e2018',top:'#7a9e5e',top2:'#5d7d45',bottom:'#6b4a2c',skin:'#f6cfae',long:0},
-    {hair:'#4a3220',top:'#c96f4a',top2:'#a8573a',bottom:'#4a3a5e',skin:'#eebd93',long:1},
-    {hair:'#1c1c22',top:'#4a7a9e',top2:'#35607e',bottom:'#333a44',skin:'#d9a06b',long:0},
-    {hair:'#2e2018',top:'#d9b96a',top2:'#b89a4e',bottom:'#7a4a2c',skin:'#f6cfae',long:1},
-    {hair:'#4a3220',top:'#9e5e7a',top2:'#7d4760',bottom:'#4a3a5e',skin:'#eebd93',long:0},
-    {hair:'#1c1c22',top:'#5e8a7a',top2:'#47705f',bottom:'#3a4a44',skin:'#d9a06b',long:1},
-    {hair:'#2e2018',top:'#b8573a',top2:'#96452c',bottom:'#5e3a2e',skin:'#f6cfae',long:0},
-    {hair:'#4a3220',top:'#6b7ab8',top2:'#525f96',bottom:'#333a5e',skin:'#eebd93',long:1},
-    {hair:'#1c1c22',top:'#8a6ac9',top2:'#6f52a8',bottom:'#44335e',skin:'#d9a06b',long:0},
-    {hair:'#2e2018',top:'#4a9e8a',top2:'#387d6c',bottom:'#2e4a44',skin:'#f6cfae',long:1}];
+    AID10[0],
+    AID10[1],
+    AID10[2],
+    AID10[3],
+    AID10[4],
+    AID10[5],
+    AID10[6],
+    AID10[7],
+    AID10[8],
+    AID10[9]
+  ];
   function limb(x,x1,y1,x2,y2,x3,y3,w,color){
     x.strokeStyle=color;x.lineWidth=w;x.lineCap='round';x.lineJoin='round';
     x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.lineTo(x3,y3);x.stroke();
@@ -7118,6 +7129,41 @@ animate();
     x.beginPath(); x.ellipse(19,headY+13,7,4,0,0,7); x.fill();
     x.strokeStyle='#a85a4a'; x.lineWidth=2.5;
     x.beginPath(); x.arc(0,headY+13,6,0.25,Math.PI-0.25); x.stroke();
+    /* signature accessory per named character */
+    const acc=st.acc;
+    if(acc==='jj'){ x.fillStyle='#ffd23f'; x.beginPath(); x.arc(0,shY+22,11,0,7); x.fill();
+      x.fillStyle='#e23b3b'; x.font='900 15px sans-serif'; x.textAlign='center'; x.fillText('★',0,shY+28); }
+    if(acc==='mage'){ x.fillStyle='#4a2e7a'; x.beginPath(); x.moveTo(-26,headY-26); x.lineTo(6,headY-78); x.lineTo(28,headY-24); x.closePath(); x.fill();
+      x.fillStyle='#7a4ac9'; x.beginPath(); x.ellipse(0,headY-24,34,8,0,0,7); x.fill();
+      x.fillStyle='#ffd23f'; x.beginPath(); x.arc(6,headY-74,6,0,7); x.fill(); }
+    if(acc==='shield'){ x.fillStyle='#8a95a5'; x.strokeStyle='#4a5566'; x.lineWidth=3;
+      x.beginPath(); x.moveTo(-46,shY+8); x.lineTo(-18,shY+8); x.lineTo(-20,shY+52); x.quadraticCurveTo(-32,shY+66,-44,shY+52); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle='#3a7bd5'; x.beginPath(); x.arc(-32,shY+32,8,0,7); x.fill(); }
+    if(acc==='beads'){ x.fillStyle='#5e3a1f'; for(let i=0;i<9;i++){ const a=Math.PI*(0.15+i*0.0875);
+        x.beginPath(); x.arc(Math.cos(a)*24,shY+2+Math.sin(a)*26,5,0,7); x.fill(); }
+      x.strokeStyle='#c92a2a'; x.lineWidth=4; x.beginPath(); x.moveTo(-30,headY-30); x.lineTo(-44,headY-58); x.moveTo(30,headY-30); x.lineTo(44,headY-58); x.stroke(); }
+    if(acc==='rabbit'){ x.fillStyle='#fff4f8'; x.strokeStyle='rgba(200,140,160,.7)'; x.lineWidth=2.5;
+      for(const sx of [-16,16]){ x.save(); x.translate(sx,headY-34); x.rotate(sx<0?-0.18:0.18);
+        x.beginPath(); x.ellipse(0,-34,10,38,0,0,7); x.fill(); x.stroke();
+        x.fillStyle='#ffb3c9'; x.beginPath(); x.ellipse(0,-32,5,28,0,0,7); x.fill(); x.restore(); x.fillStyle='#fff4f8'; } }
+    if(acc==='flame'){ x.fillStyle='#ff8a1f'; x.beginPath();
+      x.moveTo(-26,headY-28); x.quadraticCurveTo(-14,headY-72,-4,headY-44);
+      x.quadraticCurveTo(2,headY-84,12,headY-46); x.quadraticCurveTo(24,headY-66,26,headY-28);
+      x.quadraticCurveTo(0,headY-16,-26,headY-28); x.fill();
+      x.fillStyle='#ffd23f'; x.beginPath(); x.ellipse(0,headY-34,12,14,0,0,7); x.fill(); }
+    if(acc==='bolt'){ x.fillStyle='#ffd23f'; x.strokeStyle='#c99600'; x.lineWidth=2;
+      x.beginPath(); x.moveTo(8,headY-72); x.lineTo(-10,headY-34); x.lineTo(0,headY-34); x.lineTo(-8,headY-8); x.lineTo(16,headY-42); x.lineTo(5,headY-42); x.closePath(); x.fill(); x.stroke(); }
+    if(acc==='halo'){ x.strokeStyle='#ffd23f'; x.lineWidth=5;
+      x.beginPath(); x.ellipse(0,headY-56,24,8,0,0,7); x.stroke();
+      x.fillStyle='rgba(255,240,180,.85)'; for(const sx of [-40,40]){ x.beginPath(); x.ellipse(sx,shY+16,16,7,sx<0?-0.6:0.6,0,7); x.fill(); } }
+    if(acc==='sanada'){ x.fillStyle='#1c1c22'; x.beginPath(); x.ellipse(0,headY-30,32,15,0,Math.PI,0); x.fill();
+      x.fillStyle='#ffd23f'; for(let i=0;i<6;i++){ const a=i/6*Math.PI*2;
+        x.beginPath(); x.arc(Math.cos(a)*13,headY-58+Math.sin(a)*13,6.5,0,7); x.fill(); }
+      x.fillStyle='#8a6a2a'; x.beginPath(); x.arc(0,headY-58,4,0,7); x.fill(); }
+    if(acc==='honda'){ x.fillStyle='#141418'; x.beginPath(); x.ellipse(0,headY-30,33,16,0,Math.PI,0); x.fill();
+      x.strokeStyle='#c9a86a'; x.lineWidth=6; x.lineCap='round';
+      x.beginPath(); x.moveTo(-24,headY-40); x.quadraticCurveTo(-46,headY-78,-34,headY-96); x.stroke();
+      x.beginPath(); x.moveTo(24,headY-40); x.quadraticCurveTo(46,headY-78,34,headY-96); x.stroke(); }
     /* HD-2D rim light + dither */
     x.strokeStyle='rgba(255,236,190,.75)'; x.lineWidth=3;
     x.beginPath(); x.arc(0,headY,31,-0.9,0.7); x.stroke();
@@ -7155,7 +7201,7 @@ animate();
       log.rotation.z=Math.PI/2; g.add(log); }
     for(let i=0;i<7;i++) g.add(mesh(SPH(0.42,7),MAT(0x9a9184,1),6.2+(i%3)*0.8,0.35,2.4+Math.floor(i/3)*0.8));
     scene.add(g); }
-  window.__hd2d={count:actors.length,workers:folk.length,states:[],positions:[]};
+  window.__hd2d={count:actors.length,workers:folk.length,states:[],positions:[],names:AID10.map(c=>c.name)};
   let last=performance.now(), elapsed=0;
   function tick(now){
     requestAnimationFrame(tick);
