@@ -33,6 +33,7 @@ html,body{margin:0;height:100%;background:#141824;overflow:hidden;font-family:sa
 <div id="loading"><div class="spin"></div><div id="loadmsg">漫畫載入中…</div></div>
 <script>
 const TOTAL=73;
+const VERSION='20270102b';
 const under=document.getElementById('under'),over=document.getElementById('over');
 const curlshade=document.getElementById('curlshade'),loading=document.getElementById('loading'),loadmsg=document.getElementById('loadmsg');
 let cur=0,busy=false,ready=false;
@@ -46,7 +47,7 @@ function load(i){
   let tries=0;
   const attempt=()=>{
    const sc=document.createElement('script');
-   sc.src='pages/p'+String(i).padStart(2,'0')+'.js?r='+tries;
+   sc.src='pages/p'+String(i).padStart(2,'0')+'.js?v='+VERSION+'&r='+tries;
    sc.onload=()=>{
     const src=window.PAGESDATA[i];
     if(!src){retry();return;}
