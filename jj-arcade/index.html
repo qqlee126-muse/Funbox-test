@@ -43,7 +43,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-actio
 <div class="card" id="card"><div class="ic">🐬</div><div class="nm">海底推幣</div>
 <div class="ds">投幣先飛上天再掉下來<br>推板真的推幣堆<br>投哪邊那邊轉盤轉<br>三個一樣入彩券＋免費重轉<br>❓三轉盤全轉獎勵加倍<br>推落獎盒 一盒200・兩盒500・三盒800</div>
 <div class="cost">🪙 1 代幣 / 次</div></div>
-</div><div id="ver">v1.1.3</div></div>
+</div><div id="ver">v1.1.4</div></div>
 <canvas id="cv"></canvas><div id="toast"></div>
 </div>
 <div id="controls">
@@ -140,35 +140,60 @@ function coinDraw(x,y,r,gold,ang,sq,thick){
  if(r>=30&&sq>.55){ctx.save();ctx.translate(x,y+ry*.52);ctx.scale(1,sq);
   txt('代幣',0,0,r*.34,dark);ctx.restore();}
 }
+// 幣貼圖預渲染:1000顆幣用drawImage,不要每顆畫漸層星星
+const COIN_SPR=[];
+function makeCoinSpr(gold,rot){const c=document.createElement('canvas');c.width=c.height=56;
+ const g=c.getContext('2d'),face=gold?['#ffe082','#f9a825','#c17900']:['#eceff1','#b0bec5','#78909c'];
+ const edge=gold?'#8d5a00':'#455a64',dark=gold?'#6d4400':'#37474f';
+ g.translate(28,28);g.scale(56/96,56/96);g.fillStyle=edge;g.beginPath();g.arc(0,3,44,0,7);g.fill();
+ const gr=g.createLinearGradient(0,-44,0,44);gr.addColorStop(0,face[0]);gr.addColorStop(.55,face[1]);gr.addColorStop(1,face[2]);
+ g.fillStyle=gr;g.beginPath();g.arc(0,0,44,0,7);g.fill();
+ g.strokeStyle=dark;g.lineWidth=4;g.stroke();
+ g.strokeStyle=gold?'#a86e00':'#607d8b';g.lineWidth=3;g.beginPath();g.arc(0,0,35,0,7);g.stroke();
+ g.rotate(rot);g.fillStyle=gold?'#8d5a00':'#546e7a';g.beginPath();
+ for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rad=i%2?9:20;
+  const px=Math.cos(a)*rad,py=Math.sin(a)*rad;i?g.lineTo(px,py):g.moveTo(px,py);}
+ g.closePath();g.fill();
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.arc(Math.cos(a)*29,Math.sin(a)*29,2.6,0,7);g.fill();}
+ return c;}
+for(const gold of[false,true]){const arr=[];for(let i=0;i<4;i++)arr.push(makeCoinSpr(gold,i*Math.PI/4));COIN_SPR.push(arr);}
 // ===== physics: coin pusher =====
 const {Engine,Bodies,Body,Composite,Events,Sleeping}=Matter;
-const TOP=470,EDGE=950,PLATE_STROKE=32,PLATE_SPEED=0.017,FAIR=0.05; // 影片:推板慢速小行程,幣堆一寸一寸擠
-let engine,plate,coins=[],boxes=[],flyers=[],fallers=[],rings=[],shake=0,phase=0,playing=false,acc=0,lastT=0;
+const TOP=470,EDGE=950,UP_FRONT=648,PLATE_STROKE=24,PLATE_SPEED=0.014,FAIR=0.05,COIN_R=8,DRAW_R=13.5; // 雙層:上層推台前緣UP_FRONT,下層EDGE唇邊 // 影片:推板慢速小行程,幣堆一寸一寸擠
+let engine,plate,coins=[],upperCoins=[],boxes=[],flyers=[],fallers=[],rings=[],shake=0,phase=0,playing=false,acc=0,lastT=0,prevPy=TOP,upperTimer=0;
 const SYM=['🐬','🐚','🦀','❓'],SYM_TIC=[40,20,30,0];
 let reels=[0,1,2],reelSpins=[null,null,null],rainLeft=0,rainTimer=0;
 let spunSet=[false,false,false],pendingSpin=[0,0,0],bonusRound=false,roundMult=1,boxCount=0; // 投哪邊那邊轉,三邊集滿判連線,❓全轉加倍
 let insertQueue=[],insertTimer=0,edgeTimer=0; // 一幣一幣進、一幣一幣出
-function randZ(){const r=Math.random();return r<.02?0:r<.08?1:r<.28?2:r<.58?3:r<.82?4:r<.94?5:6;} // 堆滿堆高:高層佔比拉高 // 疊高一點0-6層隨機,散開錯落 // 堆疊高度隨機亂數0-4層
+let dropCredit=0,creditTimer=0,activeTimer=0,statDrop=0,statUpperFall=0; // 上層幣掉下層才給下層擠壓額度 // 沒投幣不掉幣:掉幣要有投幣擠壓額度(上限非保證,照物理有時掉有時不掉)
+function randZ(){const r=Math.random();return r<.01?0:r<.05?1:r<.2?2:r<.5?3:r<.78?4:r<.93?5:6;} // 堆滿堆高:高層佔比拉高 // 疊高一點0-6層隨機,散開錯落 // 堆疊高度隨機亂數0-4層
 let reelPos=[0,0,0],reelSpeed=[0,0,0];
-function mkCoin(x,y,rest){const b=Bodies.circle(x,y,15,{friction:.5,frictionStatic:.7,frictionAir:FAIR,restitution:rest==null?.05:rest,density:.0018}); // 薄幣低摩擦,推力傳得開不卡排
+function mkCoin(x,y,rest,upper){const b=Bodies.circle(x,y,COIN_R,{friction:.5,frictionStatic:.8,frictionAir:FAIR,restitution:rest==null?.05:rest,density:.0018,
+  collisionFilter:upper?{category:2,mask:1|2|8}:{category:4,mask:1|4|16}}); // 雙層物理分開不互撞
  b.plugin.gold=Math.random()<.25;b.plugin.z=0; // 海中尋寶銀幣為主
  b.plugin.tilt=R(-.3,.3);b.plugin.sq=R(.55,.8); // 每顆傾角壓扁都不同,鱗片散疊
  b.plugin.up=Math.random()<.05?1:0;b.plugin.upA=R(-.55,.55); // 少數幣直立/斜立卡著
  return b;} // 金銀混幣+隨機傾角,像影片鱗片重疊
-function mkBox(x,y,val,r){const b=Bodies.rectangle(x,y,r*2,r*1.4,{friction:.65,frictionAir:FAIR,restitution:.05,density:.006,chamfer:{radius:8}});
+function mkBox(x,y,val,r){const b=Bodies.rectangle(x,y,r*2,r*1.4,{friction:.65,frictionAir:FAIR,restitution:.05,density:.006,chamfer:{radius:8},collisionFilter:{category:16,mask:1|4|16}});
  b.plugin.val=val;b.plugin.r=r;return b;}
 function initMachine(){
  engine=Engine.create({enableSleeping:false});engine.gravity.y=0;
- engine.positionIterations=10;engine.velocityIterations=8;
- plate=Bodies.rectangle(360,TOP,560,48,{isStatic:true,friction:.35});
+ engine.positionIterations=4;engine.velocityIterations=3;
+ plate=Bodies.rectangle(360,TOP,560,48,{isStatic:true,friction:.35,collisionFilter:{category:8,mask:2}});prevPy=TOP;upperTimer=0;
  Composite.add(engine.world,[Bodies.rectangle(60,710,20,640,{isStatic:true}),Bodies.rectangle(660,710,20,640,{isStatic:true}),plate]);
- coins=[];boxes=[];flyers=[];fallers=[];rings=[];shake=0;phase=0;reelSpins=[null,null,null];reels=[0,1,2];reelPos=[0,0,0];reelSpeed=[0,0,0];spunSet=[false,false,false];pendingSpin=[0,0,0];bonusRound=false;roundMult=1;rainLeft=0;insertQueue=[];insertTimer=0;edgeTimer=0;
- for(let r=0;r<14;r++)for(let c=0;c<18;c++){if(Math.random()<.015)continue;
-  const cn=mkCoin(90+c*31+(r%2)*15+R(-4,4),TOP+88+r*27+R(-4,4)); // 堆滿台面:密排無空隙,滿到邊緣 // 留壓縮空隙,推擠時擠壓崩塌不是整片活塞平移 // 幣毯貼近推板,散開重疊不是整齊排
-  cn.plugin.z=randZ();cn.plugin.zt=cn.plugin.z;cn.plugin.zT=RI(60,240); // 每顆隨機層數,高低錯落
+ coins=[];upperCoins=[];boxes=[];flyers=[];fallers=[];rings=[];shake=0;phase=0;reelSpins=[null,null,null];reels=[0,1,2];reelPos=[0,0,0];reelSpeed=[0,0,0];spunSet=[false,false,false];pendingSpin=[0,0,0];bonusRound=false;roundMult=1;rainLeft=0;insertQueue=[];insertTimer=0;edgeTimer=0;dropCredit=0;creditTimer=0;activeTimer=0;statDrop=0;statUpperFall=0;
+ // 上層推台幣毯:投幣掉這層,推板往復推,前緣幣掉到下層
+ for(let r=0;r<8;r++)for(let c=0;c<39;c++){if(Math.random()<.008)continue;
+  const cn=mkCoin(86+c*14.4+(r%2)*7.2+R(-2,2),TOP+54+r*14.2+R(-1.6,1.6),null,true);
+  cn.plugin.z=Math.min(4,randZ());cn.plugin.zt=cn.plugin.z;cn.plugin.zT=RI(60,240);
+  upperCoins.push(cn);}
+ // 下層幣堆:滿高密集無縫隙,下緣唇邊累積
+ for(let r=0;r<18;r++)for(let c=0;c<39;c++){if(Math.random()<.008)continue;
+  const cn=mkCoin(86+c*14.4+(r%2)*7.2+R(-2,2),UP_FRONT+30+r*14.6+R(-1.6,1.6)); // 幣量4倍約1000顆,前緣留邊距進場穩定不掉
+  cn.plugin.z=randZ();cn.plugin.zt=cn.plugin.z;cn.plugin.zT=RI(60,240);
   coins.push(cn);}
  boxes=[mkBox(190,780,200,36),mkBox(380,835,200,38),mkBox(540,765,200,40)];boxCount=0;
- Composite.add(engine.world,[...coins,...boxes]);
+ Composite.add(engine.world,[...upperCoins,...coins,...boxes]);
  Events.on(engine,'collisionStart',ev=>{for(const p of ev.pairs){
   const sp=Math.max(p.bodyA.speed,p.bodyB.speed);if(sp>2.2)sfx('clink');}});
 }
@@ -177,7 +202,7 @@ function launchCoin(x,free){
  const tx=Math.max(110,Math.min(610,x+R(-26,26)+(360-x)*.06));
  flyers.push({stage:free?'hang':'up',t:0,x:x,y:free?R(150,210):455,sx:x,sy:free?0:455,
   tx:tx,apexY:free?R(150,210):R(138,178),ang:R(0,6),va:R(.18,.3)*(Math.random()<.5?-1:1),
-  gold:free?Math.random()<.3:true,free:!!free,r:16,landY:0});
+  gold:free?Math.random()<.3:true,free:!!free,r:DRAW_R,landY:0});
 }
 function insert(x){
  if(!pay(1))return;
@@ -226,17 +251,18 @@ function reelStopped(i){
 }
 function stepPhysics(){
  let loadN=0,loadZ=0; // 推板推力有限:接觸區堆越重,推板前進越慢
- for(const b of coins)if(b.position.y<plate.position.y+86){loadN++;loadZ+=b.plugin.z||0;}
+ for(const b of upperCoins)if(b.position.y<plate.position.y+86){loadN++;loadZ+=b.plugin.z||0;}
  const avgZ=loadN?loadZ/loadN:2;
  const loadFactor=Math.max(.52,Math.min(1.05,1.16-avgZ*.12));
  phase+=PLATE_SPEED*loadFactor;
  const py=TOP+PLATE_STROKE+Math.sin(phase)*PLATE_STROKE;
  Body.setVelocity(plate,{x:0,y:py-plate.position.y});
  Body.setPosition(plate,{x:360,y:py});
- if(Math.cos(phase)>0)for(const b of coins)if(b.isSleeping&&b.position.y<py+90)Sleeping.set(b,false);
+ const plateDelta=py-prevPy;prevPy=py; // 上層推台前後動,幣毯被推板推+台面摩擦帶動
+ for(const b of upperCoins)b.positionPrev.y-=plateDelta*.25;
  // flyers: up then fall, land as real bodies
  flyers=flyers.filter(f=>{
-  f.t++;f.landY=py+58;
+  f.t++;f.landY=py+72; // 投幣掉在會動的上層
   if(f.stage==='up'){ // 飛上去：先快後慢
    const p=Math.min(1,f.t/36),e=1-Math.pow(1-p,3);
    f.x=f.sx+(f.tx-f.sx)*e*.55;f.y=f.sy+(f.apexY-f.sy)*e;
@@ -251,17 +277,18 @@ function stepPhysics(){
    f.y=f.sy+(f.landY-f.sy)*e;
    f.ang+=f.va;
    if(p>=1){ // 砸進幣堆
-    const b=mkCoin(f.tx,f.landY,.55);b.plugin.gold=f.gold;
+    const b=mkCoin(f.tx,f.landY,.55,true);b.plugin.gold=f.gold;
     b.plugin.z=randZ();b.plugin.zt=b.plugin.z;b.plugin.zT=RI(60,240); // 砸下疊幾層也隨機
     Body.setDensity(b,.003);
     Body.setVelocity(b,{x:R(-.8,.8),y:3.2});
     Body.setAngularVelocity(b,f.va*2.2);
-    coins.push(b);Composite.add(engine.world,b);
-    for(const c of coins){if(c===b)continue;
+    upperCoins.push(b);Composite.add(engine.world,b);
+    activeTimer=900; // 投幣後上層才動,前緣幣掉下層才給下層擠壓,不保證每次掉
+    for(const c of upperCoins){if(c===b)continue;
      const dx=c.position.x-f.tx,dy=c.position.y-f.landY,d=Math.hypot(dx,dy);
-     if(d<95){Sleeping.set(c,false);
+     if(d<60){Sleeping.set(c,false);
       if((c.plugin.z||0)>=3.5&&Math.random()<.4)c.plugin.zt=Math.max(0,(c.plugin.zt||0)-RI(2,4)); // 高處幣被砸到崩塌滑落
-      const k=(1-d/95)*(f.free?.28:.42); // 真幣落下平躺滑入,不炸開
+      const k=(1-d/60)*(f.free?.16:.24); // 真幣落下平躺滑入,不炸開
       Body.setVelocity(c,{x:c.velocity.x+(d>1?dx/d:0)*k+R(-.5,.5),
                           y:c.velocity.y+(d>1?dy/d:0)*k+1.6*k*.4});
       Body.setAngularVelocity(c,c.angularVelocity+R(-.25,.25));}}
@@ -277,49 +304,82 @@ function stepPhysics(){
  if(insertTimer>0)insertTimer--;
  if(insertQueue.length&&insertTimer<=0&&!flyers.some(f=>!f.free)){
   sfx('coin');launchCoin(insertQueue.shift(),false);insertTimer=26;}
- for(const b of coins){
+ const allCoins=coins.concat(upperCoins);
+ for(const b of allCoins){
   if(b.plugin.zT==null){b.plugin.zt=b.plugin.z||0;b.plugin.zT=RI(60,240);}
   if(b.plugin.zT>0)b.plugin.zT--;
   // 被推擠塌下/晃動後,層數重新隨機;邊緣快掉的壓低
-  if(b.position.y>EDGE-46)b.plugin.zt=0;
+  if(b.position.y>EDGE-40)b.plugin.zt=Math.min(6,Math.max(b.plugin.zt||0,3+(b.position.y-(EDGE-40))/14)); // 下層唇邊累積堆高
   else if(b.plugin.zT<=0&&(b.speed>3.2||Math.random()<.002)){b.plugin.zt=randZ();b.plugin.zT=RI(90,260);}
   // 崩塌:疊高的幣被推擠時滑落塌下,帶動鄰居,不是整堆平移
-  if((b.plugin.z||0)>=3.5&&b.plugin.zT<=0&&(b.speed>2.3||(Math.cos(phase)>0&&b.position.y<py+230&&Math.random()<.003))){
+  if(activeTimer>0&&(b.plugin.z||0)>=3.5&&b.plugin.zT<=0&&(b.speed>2.3||(Math.cos(phase)>0&&b.position.y<py+230&&Math.random()<.003))){
    b.plugin.zt=Math.max(0,(b.plugin.zt||0)-RI(1,2));b.plugin.zT=RI(120,300);
    Body.setVelocity(b,{x:b.velocity.x+R(-1,1),y:b.velocity.y+R(.4,1)});
    Body.setAngularVelocity(b,b.angularVelocity+R(-.3,.3));
-   for(const c of coins){if(c===b)continue;const dx=c.position.x-b.position.x,dy=c.position.y-b.position.y;
+   for(const c of allCoins){if(c===b)continue;const dx=c.position.x-b.position.x,dy=c.position.y-b.position.y;
     if(Math.abs(dx)<72&&Math.abs(dy)<56){if((c.plugin.z||0)>=3)c.plugin.zt=Math.max(0,(c.plugin.zt||0)-1);
      Body.setVelocity(c,{x:c.velocity.x+Math.sign(dx||1)*R(.2,.7),y:c.velocity.y+R(.3,.9)});}}}
   // 直立幣被推擠會倒下
-  if(b.plugin.up>0&&(b.speed>1.5||(Math.cos(phase)>0&&b.position.y<py+120&&Math.random()<.02))){
+  if(b.plugin.up>0&&(b.speed>1.5||(activeTimer>0&&Math.cos(phase)>0&&b.position.y<py+120&&Math.random()<.02))){
    b.plugin.up=Math.max(0,b.plugin.up-.07);
    if(b.plugin.up===0){sfx('clink');Body.setVelocity(b,{x:b.velocity.x+R(-.8,.8),y:b.velocity.y+R(.4,1)});}}
   const rz=Math.round(b.plugin.z||0);
   if(b.plugin.massZ!==rz){b.plugin.massZ=rz; // 重量物理:疊越高越重、摩擦越大,推得慢動得少但不卡死
    Body.setDensity(b,.0018*(1+rz*.6));b.friction=.45+rz*.07;
-   b.frictionStatic=.6+rz*.12;b.frictionAir=.018+rz*.011;}
+   b.frictionStatic=.65+rz*.12;b.frictionAir=.03+rz*.012;}
   const dz=(b.plugin.zt||0)-(b.plugin.z||0);
   b.plugin.z+=dz*(dz<0?.13:.045);} // 塌下快、疊上慢,崩塌看得見
  if(shake>0)shake=Math.max(0,shake-.55);
+ if(activeTimer>0)activeTimer--;
+ if(creditTimer>0){creditTimer--;if(creditTimer===0)dropCredit=0;} // 投幣擠壓過了就不再掉,閒置穩定
+ // 地板摩擦:幣堆站得住,推板空推擠不下;投幣衝擊才推得動鄰居
+ const mu=activeTimer>0?.985:.86;
+ for(const b of allCoins){if(b.speed>0){
+  if(b.speed<.14&&b.position.y>py+46){b.positionPrev.x=b.position.x;b.positionPrev.y=b.position.y;}
+  else{b.positionPrev.x=b.position.x-b.velocity.x*mu;b.positionPrev.y=b.position.y-b.velocity.y*mu;}}}
  Engine.update(engine,1000/60);
+ // 上層前緣幣掉到下層:閒置累積在前緣不掉,投幣後一顆一顆掉
+ if(upperTimer>0)upperTimer--;
+ const upFront=UP_FRONT+(py-(TOP+PLATE_STROKE))*.7;
+ const upCrossed=upperCoins.filter(b=>b.position.y>upFront+8).sort((a,b)=>b.position.y-a.position.y);
+ let upDrop=null;
+ if(upCrossed.length&&upperTimer<=0&&activeTimer>0){upDrop=upCrossed[0];upperTimer=75;statUpperFall++;}
+ upperCoins=upperCoins.filter(b=>{
+  if(b===upDrop){ // 掉到下層幣堆,衝擊擠壓下層
+   b.collisionFilter.category=4;b.collisionFilter.mask=1|4|16;
+   Body.setPosition(b,{x:b.position.x,y:UP_FRONT+34});
+   Body.setVelocity(b,{x:b.velocity.x*.5,y:4.2});
+   b.plugin.z=6;b.plugin.zt=randZ();b.plugin.zT=RI(60,240);
+   coins.push(b);
+   activeTimer=Math.max(activeTimer,600);creditTimer=900;
+   dropCredit=Math.min(4,dropCredit+1); // 上層掉幣擠壓下層,下層才可能擠下,不保證
+   for(const c of coins){if(c===b)continue;const dx=c.position.x-b.position.x,dy=c.position.y-b.position.y,d=Math.hypot(dx,dy);
+    if(d<100){const k=(1-d/100)*.85;
+     Body.setVelocity(c,{x:c.velocity.x+(d>1?dx/d:0)*k,y:c.velocity.y+(d>1?dy/d:0)*k+.5*k});}}
+   sfx('clink');return false;}
+  if(b.position.y>upFront+8){Body.setPosition(b,{x:b.position.x,y:upFront+6});
+   Body.setVelocity(b,{x:b.velocity.x*.6,y:Math.min(b.velocity.y,.4)});}
+  return true;});
  // edge falls:一顆一顆被擠下,不整片雪崩
  if(edgeTimer>0)edgeTimer--;
- const crossed=coins.filter(b=>b.position.y>EDGE+8).sort((a,b)=>b.position.y-a.position.y);
+ const crossed=coins.filter(b=>b.position.y>EDGE+2).sort((a,b)=>b.position.y-a.position.y);
+ const lipHeld=coins.reduce((n,b)=>n+(b.position.y>EDGE?1:0),0); // 唇邊累積量
  let dropped=null;
- if(crossed.length&&edgeTimer<=0){dropped=crossed[0];edgeTimer=44;} // 約0.6秒才擠下一顆,一幣一幣出
+ if(crossed.length&&edgeTimer<=0&&dropCredit>0&&lipHeld>=5){dropped=crossed[0];edgeTimer=44;dropCredit--;} // 累積到一定量+投幣擠壓才擠下一顆,沒投幣不掉 // 約0.6秒才擠下一顆,一幣一幣出
  for(const b of crossed){if(b!==dropped){ // 還沒輪到的先卡在邊緣,被後面擠著等
-   Body.setPosition(b,{x:b.position.x,y:EDGE+6});
+   Body.setPosition(b,{x:b.position.x,y:EDGE});
    Body.setVelocity(b,{x:b.velocity.x*.6,y:Math.min(b.velocity.y,.4)});}}
  coins=coins.filter(b=>{
   if(b===dropped){
-   fallers.push({x:b.position.x,y:EDGE+16,vx:b.velocity.x*.5,vy:2.6,r:16,ang:b.angle,va:R(.2,.4),gold:b.plugin.gold});
+   fallers.push({x:b.position.x,y:EDGE+16,vx:b.velocity.x*.5,vy:2.6,r:DRAW_R,ang:b.angle,va:R(.2,.4),gold:b.plugin.gold});
    Composite.remove(engine.world,b);
-   winTickets(2,false,b.position.x,EDGE+34);sfx('fall'); // 擠下邊緣這一刻才給彩券
+   statDrop++;winTickets(2,false,b.position.x,EDGE+34);sfx('fall'); // 擠下邊緣這一刻才給彩券
    return false;}
   return true;});
  boxes=boxes.filter(b=>{
-  if(b.position.y>EDGE+24){
+  if(b.position.y>EDGE+24&&dropCredit<=0){Body.setPosition(b,{x:b.position.x,y:EDGE+22});
+   Body.setVelocity(b,{x:b.velocity.x*.6,y:Math.min(b.velocity.y,.3)});return true;}
+  if(b.position.y>EDGE+24){dropCredit=Math.max(0,dropCredit-1);
    const val=b.plugin.val,r=b.plugin.r;
    boxCount++;const award=boxCount===1?200:300; // 一盒200 兩盒500 三盒800
    fallers.push({x:b.position.x,y:EDGE+30,vx:0,vy:2.2,r:r,ang:b.angle,va:.12,gold:true,box:award});
@@ -333,7 +393,7 @@ function stepPhysics(){
  // coin rain from reels
  if(rainLeft>0){if(--rainTimer<=0&&!flyers.length){rainTimer=34;rainLeft--;launchCoin(R(130,590),true);sfx('clink');}} // 幣雨也一顆一顆下
  // house refill keeps pile alive
- if(coins.length<218&&!flyers.length&&Math.random()<.01)launchCoin(R(130,590),true);
+ if(coins.length+upperCoins.length<780&&activeTimer>0&&!flyers.length&&Math.random()<.01)launchCoin(R(130,590),true); // 補幣只在投幣後,閒置不掉不補
  // 轉盤:投哪邊那邊轉,加速滾動->減速->停下定格
  for(let i=0;i<3;i++){const rs=reelSpins[i];if(!rs)continue;rs.t++;
   if(rs.bounce>0)rs.bounce=Math.max(0,rs.bounce-.06);
@@ -389,28 +449,20 @@ function draw(){
  ctx.fillStyle=pg;ctx.fill();ctx.strokeStyle='#90caf9';ctx.lineWidth=3;ctx.stroke();
  ctx.fillStyle='#ffd166';ctx.fillRect(62,EDGE+12,596,6);
  txt('▼ 推落邊緣得彩券 ▼',W/2,EDGE+38,19,'#ffd166');
- // pusher plate
  const py=plate.position.y;
- rr(74,TOP-40,572,py-(TOP-40)+24,10);
- const mg=ctx.createLinearGradient(0,TOP-40,0,py+24);mg.addColorStop(0,'#78909c');mg.addColorStop(1,'#cfd8dc');
- ctx.fillStyle=mg;ctx.fill();ctx.strokeStyle='#37474f';ctx.lineWidth=2;ctx.stroke();
- for(let i=0;i<9;i++){ctx.fillStyle='#546e7a';ctx.beginPath();ctx.arc(110+i*62,py+14,5,0,7);ctx.fill();}
- // 推板前緣落差陰影(不再畫假幣排,推板邊全是真物理幣)
- ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(70,py+24,580,20);
- // coins sorted by y
- const sorted=[...coins].sort((a,b)=>(a.position.y-(a.plugin.z||0)*7.5)-(b.position.y-(b.plugin.z||0)*7.5));
- for(const b of sorted){const z=b.plugin.z||0,x=b.position.x,y=b.position.y-z*7.5,r=20+z*.55;
-  ctx.save();ctx.globalAlpha=.2+.05*z;ctx.fillStyle='#0d1b2a';
-  ctx.beginPath();ctx.ellipse(x+3+z,b.position.y+10+z*1.6,r*(.95+z*.04),r*.34,0,0,7);ctx.fill();ctx.restore();
-  const edgeK=Math.max(0,(b.position.y-(EDGE-70))/70); // 邊緣幣垂掛:越靠邊越傾斜晃動
-  const up=b.plugin.up||0;
-  if(up>0){ // 直立/斜立的幣:邊緣朝上,窄橢圓站著,倒下時攤平
-   const sq=(b.plugin.sq||.6)*(1-up)+1.05*up,rr2=r*(1-.72*up);
-   ctx.save();ctx.translate(x,y-r*.35*up);ctx.rotate((b.plugin.upA||0)*up+(b.plugin.tilt||0)*(1-up));ctx.translate(-x,-(y-r*.35*up));
-   coinDraw(x,y-r*.35*up,rr2,b.plugin.gold,b.angle,sq,2.2);ctx.restore();continue;}
-  const sq=(b.plugin.sq||.6)-edgeK*.16+Math.sin(performance.now()/280+b.position.x)*.05*edgeK;
-  ctx.save();ctx.translate(x,y);ctx.rotate((b.plugin.tilt||0)+edgeK*.12);ctx.translate(-x,-y);
-  coinDraw(x,y,r,b.plugin.gold,b.angle,sq,2.6);ctx.restore();} // 薄幣鱗片散疊,疊高靠錯落不是圓柱
+ const upFront=UP_FRONT+(py-(TOP+PLATE_STROKE))*.7;
+ function drawCoins(arr){arr.sort((a,b)=>a.position.y-b.position.y);
+  for(const b of arr){const z=b.plugin.z||0,x=b.position.x,y=b.position.y-z*4.5,r=DRAW_R+z*.4;
+   if(z>=5){ctx.save();ctx.globalAlpha=.16+.04*z;ctx.fillStyle='#0d1b2a';
+    ctx.beginPath();ctx.ellipse(x+3+z,b.position.y+10+z*1.6,r,r*.34,0,0,7);ctx.fill();ctx.restore();}
+   const edgeK=b.position.y>EDGE-70?Math.min(1,(b.position.y-(EDGE-70))/70):0;
+   const up=b.plugin.up||0;
+   const spr=COIN_SPR[b.plugin.gold?1:0][((Math.round(b.angle*1.27)%4)+4)%4];
+   if(up>0){const w=r*2*(1-.72*up),h=r*2*((b.plugin.sq||.6)*(1-up)+1.05*up);
+    ctx.drawImage(spr,x-w/2,y-r*.35*up-h/2,w,h);continue;}
+   const sq=(b.plugin.sq||.6)-edgeK*.16+(edgeK>0?Math.sin(performance.now()/280+x)*.05*edgeK:0);
+   ctx.drawImage(spr,x-r,y-r*sq,r*2,r*2*sq);}} // 薄幣鱗片散疊滿台無縫
+ drawCoins(coins); // 下層幣堆
  // prize boxes
  for(const b of boxes){ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#0d1b2a';
    ctx.beginPath();ctx.ellipse(b.position.x+5,b.position.y+16,b.plugin.r*1.05,b.plugin.r*.4,0,0,7);ctx.fill();ctx.restore();
@@ -419,6 +471,27 @@ function draw(){
   ctx.fillStyle='#fff3b0';ctx.fill();
   ctx.strokeStyle='#d84315';ctx.lineWidth=3;ctx.stroke();
   txt('🎁200',0,0,24,'#d84315');ctx.restore();}
+ // 出幣下緣抬高唇:幣先累積在唇邊堆高,累積到一定量才擠下
+ const lg=ctx.createLinearGradient(0,EDGE+6,0,EDGE+24);lg.addColorStop(0,'#eceff1');lg.addColorStop(.45,'#90a4ae');lg.addColorStop(1,'#546e7a');
+ rr(62,EDGE+6,596,16,6);ctx.fillStyle=lg;ctx.fill();ctx.strokeStyle='#37474f';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#fff';ctx.fillRect(66,EDGE+8,588,3);
+ for(let i=0;i<9;i++){ctx.fillStyle='#455a64';ctx.beginPath();ctx.arc(100+i*65,EDGE+15,3.5,0,7);ctx.fill();}
+ // 上層推台:會前後動的台面,投幣掉這層,前緣幣掉到下層
+ const sg=ctx.createLinearGradient(0,TOP,0,upFront);sg.addColorStop(0,'#546e7a');sg.addColorStop(1,'#78909c');
+ rr(68,TOP-6,584,upFront-TOP+6,10);ctx.fillStyle=sg;ctx.fill();
+ ctx.strokeStyle='#37474f';ctx.lineWidth=2;ctx.stroke();
+ // 推板(上層後緣往復推)
+ rr(74,TOP-40,572,py-(TOP-40)+24,10);
+ const mg=ctx.createLinearGradient(0,TOP-40,0,py+24);mg.addColorStop(0,'#78909c');mg.addColorStop(1,'#cfd8dc');
+ ctx.fillStyle=mg;ctx.fill();ctx.strokeStyle='#37474f';ctx.lineWidth=2;ctx.stroke();
+ for(let i=0;i<9;i++){ctx.fillStyle='#546e7a';ctx.beginPath();ctx.arc(110+i*62,py+14,5,0,7);ctx.fill();}
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(70,py+24,580,16);
+ drawCoins(upperCoins); // 上層幣毯
+ // 上層前緣:落差邊+陰影,幣從這掉到下層
+ ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(68,upFront+8,584,22);
+ const fg=ctx.createLinearGradient(0,upFront-4,0,upFront+12);fg.addColorStop(0,'#eceff1');fg.addColorStop(1,'#607d8b');
+ rr(68,upFront-4,584,14,5);ctx.fillStyle=fg;ctx.fill();ctx.strokeStyle='#37474f';ctx.lineWidth=2;ctx.stroke();
+ txt('▼ 上層前緣・幣掉下層 ▼',W/2,upFront+3,15,'#263238');
  // impact shockwaves
  for(const rg of rings){ctx.save();ctx.globalAlpha=Math.max(0,rg.a);
   ctx.strokeStyle=rg.gold?'#ffd700':'#b3e5fc';ctx.lineWidth=5;
@@ -430,7 +503,7 @@ function draw(){
   ctx.save();ctx.globalAlpha=.25;ctx.fillStyle='#0d1b2a';
   ctx.beginPath();ctx.ellipse(f.tx,landY,15,5,0,0,7);ctx.fill();ctx.restore();
   const fsq=.14+.86*Math.abs(Math.cos(f.ang)); // 硬幣翻轉:扁-圓-扁
-  coinDraw(f.x,f.y,16,f.gold,f.ang,fsq,2.6);}
+  coinDraw(f.x,f.y,DRAW_R,f.gold,f.ang,fsq,2.6);}
  for(const f of fallers){
   if(f.box){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.ang);
    rr(-f.r,-f.r*.7,f.r*2,f.r*1.4,8);ctx.fillStyle='#fff8e1';ctx.fill();
@@ -480,13 +553,13 @@ cv.addEventListener('pointerdown',e=>{
 save();fit();requestAnimationFrame(frame);
 window.__go=go;window.__insert=insert;window.__spin=spinReel;
 window.__testTriple=()=>{reels=[0,0,1];spunSet=[false,false,false];spinReel(2,false,0);}; // 強制:只轉右邊湊三連線
-window.__setAllZ=(z)=>{for(const b of coins){b.plugin.z=z;b.plugin.zt=z;b.plugin.zT=99999;b.plugin.massZ=-1;}};
+window.__setAllZ=(z)=>{for(const b of coins.concat(upperCoins)){b.plugin.z=z;b.plugin.zt=z;b.plugin.zT=99999;b.plugin.massZ=-1;}};
 window.__testTripleAll=(sym)=>startAllSpin(1,[sym==null?2:sym,sym==null?2:sym,sym==null?2:sym]);
 window.__flyers=()=>flyers.map(f=>({stage:f.stage,t:f.t,x:Math.round(f.x),y:Math.round(f.y),r:Math.round(f.r)}));
-window.__state=()=>({coins:coins.length,boxes:boxes.length,flyers:flyers.length,rings:rings.length,tok:S.tok,tic:S.tic,
- awake:coins.filter(b=>!b.isSleeping).length,reels:[...reels],spinning:reelSpins.map(r=>!!r),spunSet:[...spunSet],bonusRound,
- frontY:coins.length?Math.max(...coins.map(b=>b.position.y)):0,queue:insertQueue.length,rainLeft,zHist:[0,1,2,3,4,5,6].map(z=>coins.filter(b=>Math.round(b.plugin.z||0)===z).length),upright:coins.filter(b=>b.plugin.up>0).length,plateY:Math.round(plate.position.y)});
-window.__pile=()=>coins.map(b=>[Math.round(b.position.x),Math.round(b.position.y),Math.round((b.plugin.z||0)*10)/10]);
+window.__state=()=>({coins:coins.length+upperCoins.length,lower:coins.length,upper:upperCoins.length,boxes:boxes.length,flyers:flyers.length,rings:rings.length,tok:S.tok,tic:S.tic,
+ awake:coins.length+upperCoins.length,reels:[...reels],spinning:reelSpins.map(r=>!!r),spunSet:[...spunSet],bonusRound,
+ frontY:coins.length?Math.max(...coins.map(b=>b.position.y)):0,upFrontY:upperCoins.length?Math.max(...upperCoins.map(b=>b.position.y)):0,queue:insertQueue.length,rainLeft,dropCredit,activeTimer,statDrop,statUpperFall,lipHeld:coins.reduce((n,b)=>n+(b.position.y>EDGE?1:0),0),zHist:[0,1,2,3,4,5,6].map(z=>coins.concat(upperCoins).filter(b=>Math.round(b.plugin.z||0)===z).length),upright:coins.concat(upperCoins).filter(b=>b.plugin.up>0).length,plateY:Math.round(plate.position.y)});
+window.__pile=()=>coins.concat(upperCoins).map(b=>[Math.round(b.position.x),Math.round(b.position.y),Math.round((b.plugin.z||0)*10)/10]);
 if(location.hash==='#play')go();
 </script>
 </body></html>
