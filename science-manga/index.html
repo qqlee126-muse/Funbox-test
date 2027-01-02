@@ -3,78 +3,184 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>水溶液｜自然第三單元漫畫</title>
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
-#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;perspective:2200px;background:#000}
-#book{position:relative;width:100vw;height:100dvh}
-.page{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;backface-visibility:hidden;transform-origin:left center;transition:none}
-.page.cur{transform:rotateY(0);opacity:1;z-index:2}
-.page.prev{transform:rotateY(-92deg);opacity:0;z-index:3}
-.page.wait{transform:rotateY(0);opacity:0;z-index:1}
-#pg{position:fixed;right:10px;bottom:6px;color:rgba(255,255,255,.8);font-size:13px;z-index:10;text-shadow:0 1px 3px #000;pointer-events:none}
-
-#shade{position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent 12%,transparent 88%,rgba(0,0,0,.25));opacity:.55}
-#curlshade{position:absolute;inset:0;pointer-events:none;z-index:6;background:linear-gradient(90deg,transparent 55%,rgba(0,0,0,.35));opacity:0}
-.page{will-change:transform,filter}
+html,body{margin:0;height:100%;background:#141824;overflow:hidden;font-family:sans-serif;-webkit-tap-highlight-color:transparent;touch-action:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;perspective:2200px;background:radial-gradient(ellipse at center,#232a3d,#10131d)}
+#book{position:relative;width:min(100vw,177.78dvh);height:min(56.25vw,100dvh);box-shadow:0 10px 50px rgba(0,0,0,.6)}
+.page{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;backface-visibility:visible;transform-origin:left center;visibility:hidden}
+#under{z-index:3}#over{z-index:4;will-change:transform,filter}
+#shade{position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 10%,transparent 90%,rgba(0,0,0,.2));opacity:.5}
+#curlshade{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0}
+#pg{position:fixed;right:10px;bottom:6px;color:rgba(255,255,255,.85);font-size:13px;z-index:10;text-shadow:0 1px 3px #000;pointer-events:none}
 #hint{position:fixed;inset:auto 0 8% 0;text-align:center;color:#fff;font-size:17px;z-index:10;text-shadow:0 1px 5px #000;pointer-events:none;transition:opacity .8s}
+#rotate{display:none;position:fixed;top:14px;left:0;right:0;text-align:center;color:#ffd75e;font-size:16px;z-index:10;text-shadow:0 1px 5px #000;pointer-events:none}
+@media (orientation:portrait){#rotate{display:block}}
+#loading{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(16,19,29,.72);color:#fff;font-size:18px}
+#loading.off{display:none}
+.spin{width:44px;height:44px;border-radius:50%;border:5px solid rgba(255,255,255,.25);border-top-color:#ffd75e;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style></head><body>
-<div id="stage"><div id="book"><div id="shade"></div><div id="curlshade"></div></div></div>
-<div id="hint">手機轉橫 · 點一下下一頁（點最左邊回上一頁）</div><div id="pg"></div>
+<div id="stage"><div id="book">
+<img id="under" class="page" alt="" draggable="false">
+<img id="over" class="page" alt="" draggable="false">
+<div id="shade"></div><div id="curlshade"></div>
+</div></div>
+<div id="rotate">📱 手機轉橫看更大</div>
+<div id="hint">手機轉橫 · 點一下下一頁（點最左邊回上一頁）</div>
+<div id="pg"></div>
+<div id="loading"><div class="spin"></div><div id="loadmsg">漫畫載入中…</div></div>
 <script>
-const TOTAL=11;const PAGES=new Array(TOTAL).fill('');let cur=0,flipping=false;window.PAGESDATA=window.PAGESDATA||{};const book=document.getElementById('book');
-const curlshade=document.getElementById('curlshade');
-const els=PAGES.map(src=>{const i=document.createElement('img');i.src=src;i.className='page wait';i.draggable=false;book.insertBefore(i,document.getElementById('shade'));return i;});
-function base(){els.forEach((e,i)=>{e.className='page '+(i===cur?'cur':i<cur?'prev':'wait');
- e.style.transform=i<cur?'rotateY(-180deg)':'rotateY(0deg)';e.style.opacity=i<cur?'0':'1';
- e.style.zIndex=i===cur?4:(i===cur+1?3:1);e.style.filter='';});
- document.getElementById('pg').textContent=(cur+1)+' / '+PAGES.length;curlshade.style.opacity=0;}
-function renderFlip(dir,t){ // t 0..1
- const from=dir>0?cur:cur-1, to=dir>0?cur+1:cur;
- if(from<0||to>=PAGES.length&&dir>0)return;
- els.forEach((e,i)=>{e.style.opacity='0';e.style.zIndex=1;});
- const under=dir>0?to:cur, over=from;
- if(els[under]){els[under].style.opacity='1';els[under].style.transform='rotateY(0deg)';els[under].style.zIndex=3;}
- const ang=dir>0?-180*t:-180*(1-t);
- const bend=Math.sin(Math.PI*t);
- els[over].style.opacity='1';els[over].style.zIndex=4;
- els[over].style.transform=`rotateY(${ang}deg) skewY(${dir>0?-bend*2.2:bend*2.2}deg)`;
- els[over].style.filter=`brightness(${1-bend*0.38})`;
- els[over].style.boxShadow=`${-bend*60}px 0 ${bend*80}px rgba(0,0,0,.55)`;
- curlshade.style.opacity=bend*0.9;
- curlshade.style.background=`linear-gradient(90deg,transparent ${70-t*55}%,rgba(0,0,0,.4) ${85-t*40}%,rgba(255,255,255,.18))`;
+const TOTAL=11;
+const under=document.getElementById('under'),over=document.getElementById('over');
+const curlshade=document.getElementById('curlshade'),loading=document.getElementById('loading'),loadmsg=document.getElementById('loadmsg');
+let cur=0,busy=false,ready=false;
+window.PAGESDATA=window.PAGESDATA||{};
+const cache={},pending={};
+function load(i){
+ if(i<0||i>=TOTAL)return Promise.resolve(null);
+ if(cache[i])return Promise.resolve(cache[i]);
+ if(pending[i])return pending[i];
+ pending[i]=new Promise((resolve,reject)=>{
+  let tries=0;
+  const attempt=()=>{
+   const sc=document.createElement('script');
+   sc.src='pages/p'+String(i).padStart(2,'0')+'.js?r='+tries;
+   sc.onload=()=>{
+    const src=window.PAGESDATA[i];
+    if(!src){retry();return;}
+    const im=new Image();
+    im.onload=()=>{cache[i]=src;delete pending[i];resolve(src);};
+    im.onerror=retry;
+    im.src=src;
+   };
+   sc.onerror=retry;
+   document.head.appendChild(sc);
+  };
+  const retry=()=>{tries++;if(tries<3)setTimeout(attempt,400*tries);
+   else{delete pending[i];reject(new Error('load '+i));}};
+  attempt();
+ });
+ return pending[i];
 }
-function animateFlip(dir,fromT,done){flipping=true;const t0=performance.now(),dur=620*(1-fromT)+80;
- function step(now){let t=fromT+(1-fromT)*Math.min(1,(now-t0)/dur);
-  const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;renderFlip(dir,e);
-  if(t<1)requestAnimationFrame(step);else{cur+=dir;flipping=false;base();if(done)done();}}
- requestAnimationFrame(step);}
-function revertFlip(dir,fromT){flipping=true;const t0=performance.now(),dur=300*fromT+60;
- function step(now){let t=fromT*(1-Math.min(1,(now-t0)/dur));renderFlip(dir,t);
-  if(t>0.001)requestAnimationFrame(step);else{flipping=false;base();}}
- requestAnimationFrame(step);}
-function go(dir){if(flipping)return;if(dir>0&&cur>=PAGES.length-1)return;if(dir<0&&cur<=0)return;animateFlip(dir,0);}
-let fs=false;function fullscreen(){if(fs)return;fs=true;const el=document.documentElement;
+function preload(){[cur+1,cur-1,cur+2].forEach(i=>load(i).catch(()=>{}));}
+function show(){
+ under.src=cache[cur];under.style.visibility='visible';
+ over.style.visibility='hidden';over.style.transform='';over.style.filter='';over.style.boxShadow='';
+ curlshade.style.opacity=0;
+ document.getElementById('pg').textContent=(cur+1)+' / '+TOTAL;
+ preload();
+}
+function render(dir,t){
+ const bend=Math.sin(Math.PI*t);
+ const ang=dir>0?-180*t:-180*(1-t);
+ over.style.transform='rotateY('+ang+'deg) skewY('+(dir>0?-bend*2.2:bend*2.2)+'deg)';
+ over.style.filter='brightness('+(1-bend*0.38)+')';
+ over.style.boxShadow=(-bend*60)+'px 0 '+(bend*80)+'px rgba(0,0,0,.55)';
+ curlshade.style.opacity=bend*0.9;
+ curlshade.style.background='linear-gradient(90deg,transparent '+(70-t*55)+'%,rgba(0,0,0,.4) '+(85-t*40)+'%,rgba(255,255,255,.18))';
+}
+function setupFlip(dir){
+ const target=cur+dir;
+ if(dir>0){under.src=cache[target];over.src=cache[cur];}
+ else{under.src=cache[cur];over.src=cache[target];}
+ under.style.visibility='visible';over.style.visibility='visible';
+ render(dir,0);
+}
+function animate(dir,fromT,toT,dur){
+ return new Promise(res=>{
+  const t0=performance.now();
+  const step=now=>{
+   const k=Math.min(1,(now-t0)/dur);
+   const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+   render(dir,fromT+(toT-fromT)*e);
+   if(k<1)requestAnimationFrame(step);else res();
+  };
+  requestAnimationFrame(step);
+ });
+}
+async function go(dir){
+ if(busy||!ready)return;
+ const target=cur+dir;
+ if(target<0||target>=TOTAL)return;
+ busy=true;
+ try{
+  if(!cache[target]){loadmsg.textContent='下一頁載入中…';loading.classList.remove('off');}
+  await load(target);
+  loading.classList.add('off');
+  setupFlip(dir);
+  await animate(dir,0,1,620);
+  cur=target;show();
+ }catch(e){
+  loadmsg.textContent='載入失敗，點一下重試';
+  loading.classList.remove('off');ready=false;
+ }
+ busy=false;
+}
+let fs=false;
+function fullscreen(){
+ if(fs)return;fs=true;
+ const el=document.documentElement;
  if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});
  if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});
- setTimeout(()=>document.getElementById('hint').style.opacity='0',1600);}
-// drag page curl
+ setTimeout(()=>document.getElementById('hint').style.opacity='0',1600);
+}
 let drag=null,suppress=0;
-addEventListener('pointerdown',e=>{if(flipping)return;drag={x:e.clientX,t:Date.now(),dir:0,prog:0};});
-addEventListener('pointermove',e=>{if(!drag||flipping)return;const dx=e.clientX-drag.x;
- if(!drag.dir&&Math.abs(dx)>12){drag.dir=dx<0?1:-1;
-  if((drag.dir>0&&cur>=PAGES.length-1)||(drag.dir<0&&cur<=0)){drag.dir=0;return;}}
- if(drag.dir){drag.prog=Math.max(0,Math.min(1,Math.abs(dx)/(innerWidth*0.85)));renderFlip(drag.dir,drag.prog);}});
-addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;fullscreen();
- if(d.dir&&d.prog>0.02){suppress=Date.now()+500;
+addEventListener('pointerdown',e=>{
+ if(busy||!ready)return;
+ drag={x:e.clientX,t:Date.now(),dir:0,prog:0,active:false};
+});
+addEventListener('pointermove',e=>{
+ if(!drag||busy)return;
+ const dx=e.clientX-drag.x;
+ if(!drag.dir&&Math.abs(dx)>12){
+  drag.dir=dx<0?1:-1;
+  const target=cur+drag.dir;
+  if(target<0||target>=TOTAL){drag.dir=0;return;}
+  if(!cache[target]){load(target).catch(()=>{});drag.dir=0;drag.x=e.clientX;return;}
+  drag.active=true;setupFlip(drag.dir);
+ }
+ if(drag.active){
+  drag.prog=Math.max(0,Math.min(1,Math.abs(dx)/(innerWidth*0.85)));
+  render(drag.dir,drag.prog);
+ }
+});
+addEventListener('pointerup',async e=>{
+ if(!drag)return;
+ const d=drag;drag=null;fullscreen();
+ if(d.active&&d.prog>0.02){
+  suppress=Date.now()+500;busy=true;
   const vel=d.prog/Math.max(1,Date.now()-d.t);
-  if(d.prog>0.28||vel>0.0012)animateFlip(d.dir,d.prog);else revertFlip(d.dir,d.prog);}});
-addEventListener('click',e=>{if(Date.now()<suppress||flipping)return;fullscreen();
- go(e.clientX<innerWidth*0.15?-1:1);});
-addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')go(1);if(e.key==='ArrowLeft')go(-1);});
-function ensure(i){if(i<0||i>=TOTAL||els[i].dataset.loaded||els[i].dataset.loading)return;
- els[i].dataset.loading=1;const sc=document.createElement('script');
- sc.src='pages/p'+String(i).padStart(2,'0')+'.js';
- sc.onload=()=>{els[i].src=window.PAGESDATA[i];els[i].dataset.loaded=1;};
- sc.onerror=()=>{delete els[i].dataset.loading;};document.head.appendChild(sc);}
-const _base=base;base=function(){_base();ensure(cur);ensure(cur+1);ensure(cur-1);ensure(cur+2);};
-base();
+  if(d.prog>0.28||vel>0.0012){
+   await animate(d.dir,d.prog,1,620*(1-d.prog)+80);
+   cur+=d.dir;show();
+  }else{
+   await animate(d.dir,d.prog,0,300*d.prog+60);
+   show();
+  }
+  busy=false;
+ }
+});
+addEventListener('pointercancel',()=>{if(drag&&drag.active)show();drag=null;});
+addEventListener('click',async e=>{
+ fullscreen();
+ if(!ready){ // retry initial / failed load
+  loadmsg.textContent='漫畫載入中…';
+  try{await load(cur);ready=true;loading.classList.add('off');show();}
+  catch(err){loadmsg.textContent='載入失敗，點一下重試';}
+  return;
+ }
+ if(Date.now()<suppress||busy)return;
+ go(e.clientX<innerWidth*0.15?-1:1);
+});
+addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key===' ')go(1);
+ if(e.key==='ArrowLeft')go(-1);
+});
+(async()=>{
+ try{
+  await load(0);
+  ready=true;loading.classList.add('off');show();
+ }catch(e){
+  loadmsg.textContent='載入失敗，點一下重試';
+ }
+})();
 </script></body></html>
