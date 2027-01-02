@@ -41,9 +41,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-actio
 <div id="stage">
 <div id="lobby"><div id="sign">✨ 投代幣・贏彩券・推落大獎 ✨</div><div id="grid">
 <div class="card" id="card"><div class="ic">🐬</div><div class="nm">海底推幣</div>
-<div class="ds">投幣先飛上天再掉下來<br>推板真的推幣堆<br>投哪邊那邊轉盤轉<br>❓三轉盤全轉獎勵加倍<br>推落獎盒 1000 彩券</div>
+<div class="ds">投幣先飛上天再掉下來<br>推板真的推幣堆<br>投哪邊那邊轉盤轉<br>❓三轉盤全轉獎勵加倍<br>推落獎盒 一盒200・兩盒500・三盒800</div>
 <div class="cost">🪙 1 代幣 / 次</div></div>
-</div><div id="ver">v1.0.9</div></div>
+</div><div id="ver">v1.1.0</div></div>
 <canvas id="cv"></canvas><div id="toast"></div>
 </div>
 <div id="controls">
@@ -155,12 +155,13 @@ const TOP=470,EDGE=950,PLATE_STROKE=30,PLATE_SPEED=0.017,FAIR=0.055; // 影片:�
 let engine,plate,coins=[],boxes=[],flyers=[],fallers=[],rings=[],shake=0,phase=0,playing=false,acc=0,lastT=0;
 const SYM=['🐬','🐚','🦀','❓'],SYM_TIC=[40,20,30,0];
 let reels=[0,1,2],reelSpins=[null,null,null],rainLeft=0,rainTimer=0;
-let spunSet=[false,false,false],pendingSpin=[0,0,0],bonusRound=false; // 投哪邊那邊轉,三邊集滿判連線,❓全轉加倍
+let spunSet=[false,false,false],pendingSpin=[0,0,0],bonusRound=false,boxCount=0; // 投哪邊那邊轉,三邊集滿判連線,❓全轉加倍
 let insertQueue=[],insertTimer=0,edgeTimer=0; // 一幣一幣進、一幣一幣出
 function randZ(){const r=Math.random();return r<.16?0:r<.43?1:r<.70?2:r<.89?3:4;} // 堆疊高度隨機亂數0-4層
 let reelPos=[0,0,0],reelSpeed=[0,0,0];
 function mkCoin(x,y,rest){const b=Bodies.circle(x,y,16,{friction:.6,frictionStatic:1.1,frictionAir:FAIR,restitution:rest==null?.03:rest,density:.0018}); // 高摩擦低彈跳,幣平躺不亂跳
- b.plugin.gold=Math.random()<.45;b.plugin.z=0;b.plugin.tilt=R(-.16,.16);return b;} // 金銀混幣+隨機傾角,像影片鱗片重疊
+ b.plugin.gold=Math.random()<.25;b.plugin.z=0; // 海中尋寶銀幣為主
+ b.plugin.tilt=R(-.16,.16);return b;} // 金銀混幣+隨機傾角,像影片鱗片重疊
 function mkBox(x,y,val,r){const b=Bodies.rectangle(x,y,r*2,r*1.4,{friction:.5,frictionAir:FAIR,restitution:.05,density:.004,chamfer:{radius:8}});
  b.plugin.val=val;b.plugin.r=r;return b;}
 function initMachine(){
@@ -173,7 +174,7 @@ function initMachine(){
   const cn=mkCoin(94+c*30+(r%2)*15+R(-2,2),TOP+122+r*27+R(-2,2)); // 密排重疊幣毯,像影片無空隙
   cn.plugin.z=randZ();cn.plugin.zt=cn.plugin.z;cn.plugin.zT=RI(60,240); // 每顆隨機層數,高低錯落
   coins.push(cn);}
- boxes=[mkBox(190,780,200,34),mkBox(380,835,500,38),mkBox(540,765,1000,42)];
+ boxes=[mkBox(190,780,200,36),mkBox(380,835,200,38),mkBox(540,765,200,40)];boxCount=0;
  Composite.add(engine.world,[...coins,...boxes]);
  Events.on(engine,'collisionStart',ev=>{for(const p of ev.pairs){
   const sp=Math.max(p.bodyA.speed,p.bodyB.speed);if(sp>2.2)sfx('clink');}});
@@ -294,9 +295,11 @@ function stepPhysics(){
  boxes=boxes.filter(b=>{
   if(b.position.y>EDGE+24){
    const val=b.plugin.val,r=b.plugin.r;
-   fallers.push({x:b.position.x,y:EDGE+30,vx:0,vy:2.2,r:r,ang:b.angle,va:.12,gold:true,box:val});
-   Composite.remove(engine.world,b);winTickets(val,true,b.position.x,EDGE+44);
-   toast('🎁 獎盒推落！+'+val+' 彩券');
+   boxCount++;const award=boxCount===1?200:300; // 一盒200 兩盒500 三盒800
+   fallers.push({x:b.position.x,y:EDGE+30,vx:0,vy:2.2,r:r,ang:b.angle,va:.12,gold:true,box:award});
+   Composite.remove(engine.world,b);winTickets(award,true,b.position.x,EDGE+44);
+   toast('🎁 第'+boxCount+'盒推落！+'+award+' 彩券');
+   if(boxCount>=3)boxCount=0;
    setTimeout(()=>{if(!playing)return;const nb=mkBox(R(160,560),TOP+120,val,r);
     Body.setVelocity(nb,{x:0,y:3});boxes.push(nb);Composite.add(engine.world,nb);},4500);
    return false;}
@@ -384,11 +387,11 @@ function draw(){
  // prize boxes
  for(const b of boxes){ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#0d1b2a';
    ctx.beginPath();ctx.ellipse(b.position.x+5,b.position.y+16,b.plugin.r*1.05,b.plugin.r*.4,0,0,7);ctx.fill();ctx.restore();
-  ctx.save();ctx.translate(b.position.x,b.position.y-12);ctx.rotate(b.angle);
+  ctx.save();ctx.translate(b.position.x,b.position.y-4);ctx.rotate(b.angle); // 盒子半埋在幣堆裡
   const r=b.plugin.r;rr(-r,-r*.7,r*2,r*1.4,8);
-  ctx.fillStyle=b.plugin.val>=1000?'#fff8e1':'#e3f2fd';ctx.fill();
+  ctx.fillStyle='#fff3b0';ctx.fill();
   ctx.strokeStyle='#d84315';ctx.lineWidth=3;ctx.stroke();
-  txt('🎁'+b.plugin.val,0,0,24,'#d84315');ctx.restore();}
+  txt('🎁200',0,0,24,'#d84315');ctx.restore();}
  // impact shockwaves
  for(const rg of rings){ctx.save();ctx.globalAlpha=Math.max(0,rg.a);
   ctx.strokeStyle=rg.gold?'#ffd700':'#b3e5fc';ctx.lineWidth=5;
@@ -409,7 +412,7 @@ function draw(){
    coinDraw(f.x,f.y,f.r,f.gold,f.ang,fsq,2.4);
    ctx.save();ctx.strokeStyle='#5d4037';ctx.lineWidth=3;
    ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,Math.max(2,f.r*fsq),0,0,7);ctx.stroke();ctx.restore();}}
- txt('凡推落獎盒：1個200・2個500・3個1000 彩券',W/2,1042,20,'#ffe082');
+ txt('獎盒：一盒200・兩盒500・三盒800 彩券',W/2,1042,20,'#ffe082');
  // ticket spray
  spray=spray.filter(p=>p.y<H+40&&(p.life=(p.life==null?85:p.life-1))>0);
  for(const p of spray){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.r+=.2;
